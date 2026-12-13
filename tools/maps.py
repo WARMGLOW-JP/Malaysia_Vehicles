@@ -1,7 +1,7 @@
 import re
 # ---------- colours (Carsensor, katakana -> English) ----------
 COL = {
-"グリジオチタニオメタリック":"Grigio Titanio Metallic","ブルーローマ":"Blu Roma","ライトエメラルド":"Light Emerald","シラスグレイ":"Cirrus Grey",
+"グリジオチタニオメタリック":"Grigio Titanio Metallic","ブルーローマ":"Blu Roma","ブル―ローマ":"Blu Roma","ライトエメラルド":"Light Emerald","シラスグレイ":"Cirrus Grey",
 "ホワイト":"White","クレヨン":"Crayon","ブラック":"Black","ビアンコ":"Bianco","ジェットブラックメタリック":"Jet Black Metallic",
 "アイスグレーメタリック":"Ice Grey Metallic","ネロ・テンペスタ":"Nero Tempesta","グレー":"Grey","GTシルバーメタリック":"GT Silver Metallic",
 "ビアンコ・アストロ":"Bianco Astro","ネロ・リベーレ":"Nero Ribelle","ブルー":"Blue","グリージョ・ラヴァ":"Grigio Lava","シリカホワイト":"Silica White",
