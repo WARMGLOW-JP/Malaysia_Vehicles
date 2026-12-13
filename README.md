@@ -9,128 +9,38 @@
 
 ---
 
+> 📄 **需求文档已整理到 [`docs/`](docs/README.md)**：需求说明、精选与排序方法、数据更新与运维要求、需求变更记录。第 1–4 节只保留摘要，以 `docs/` 为准。
+
 ## 1. 数据范围（需求）
 
-| 项目 | 规则 |
-|---|---|
-| 数据来源 | Cornes Motors 官网 `cornesmotors.com/usedcar/`（Bentley / Lamborghini / Rolls-Royce）与 `/usedcar/ferrari`；Carsensor `carsensor.net`（全国经销商） |
-| 品牌 | Ferrari、Lamborghini、Rolls-Royce、Porsche、Bentley、Maserati、McLaren |
-| Porsche | **只收录 911**（Carsensor 车系 911 / 911 カブリオレ / 911 ダカール，含 Targa、GT3、Turbo 等）。网页车型筛选细分为：911 Carrera（Carrera / S / 4 / 4S / T）、911 GTS（Carrera GTS / Carrera 4 GTS）、911 GT3（含 Touring、RS）、911 GT2 RS、911 Turbo（含 Turbo S、Turbo Cabriolet）、911 Special（Dakar、S/T、Sport Classic、50 Years）、911 Cabriolet、911 Targa；某组暂无车时不显示该按钮 |
-| 方向盘 | 仅右舵（Cornes：`handlePosition = 右`；Carsensor：搜索条件 `ST=R`） |
-| 年份 | 首次登记 2022 年及以后（Carsensor：`YMIN=2022`） |
-| 马来西亚进口规则 | 马来西亚只允许登记满 12 个月的二手车进口。我们可先购买并暂放日本等待满一年，因此：<br>• 登记 ≥ 12 个月：标「可立即进口」<br>• 登记 6–12 个月：保留，标「需在日本等待」及可进口月份（登记月 + 12 个月）<br>• 登记 < 6 个月：暂不显示<br>规则在网页中按**打开当天日期**动态计算，车辆满 6 个月后自动出现 |
-| 去重 | Cornes 自家车辆同时挂在 Carsensor 上时只保留一条（Cornes 官网数据优先）。匹配条件：品牌 + 车架号末三位 + 登记年份，且 Carsensor 店铺属于 Cornes 系展厅 |
-| 左右舵冲突 | 同一车架号在 Carsensor 标右舵、Cornes 官网标左舵时，仍收录，但详情页提示「请确认」，且不进入精选 |
-| 车型识别 | 型号名称含版本（如 911 Carrera 4 GTS Cabriolet、Urus Performante、Huracán Tecnica、Roma Spider）。Carsensor 按车系 + 标题解析（`tools/maps.py`），Lamborghini 区分 Urus / Urus S / SE / Performante、Huracán EVO / EVO Spyder / Tecnica / STO / Sterrato、Revuelto、Temerario |
-| 新车源判断 | 每次更新与上一版的车源编号（Cornes `sfid` / Carsensor `AU…` 编号）对比：新出现的记录首次出现日期 `first`，近 2 天（今天/昨天）新上架的标「新 / NEW」并在推荐排序中置顶；已下架的删除 |
-
-### Carsensor 品牌代码
-`FE` Ferrari · `LG` Lamborghini · `RR` Rolls-Royce · `PO` Porsche（911 车系：`s001`、`s002`、`s027`） · `BE` Bentley · `MS` Maserati · `ML` McLaren
-
-搜索地址格式：`https://www.carsensor.net/usedcar/search.php?STID=CS210610&BRDC={代码}&YMIN=2022&ST=R`，翻页 `…/usedcar/b{代码}/index{N}.html?YMIN=2022&ST=R`
-
----
+7 个品牌（Ferrari、Lamborghini、Rolls-Royce、Porsche 911、Bentley、Maserati、McLaren）；仅右舵、2022 年起登记；来源 Cornes Motors 官网与 Carsensor，Cornes 自家车去重（Cornes 优先）；马来西亚进口规则（登记 < 6 个月不显示，6–12 个月标「需在日本等待」）。
+→ 详见 [docs/requirements.md 第 2 节](docs/requirements.md#2-数据范围)
 
 ## 2. 页面功能（需求）
 
-### 通用
-- 网站名称 **WARMGLOW**，使用公司 logo（橙金渐变 `#f38c47 → #ffc957`），暗色暖光风格
-- 默认语言**英文**，右上角可切换**中文**
-- 已删除：顶部 hero banner、车辆统计区
-- 列表每次显示 48 台，底部「加载更多」
-
-### 品牌筛选
-- 8 个按钮：全部品牌 + 7 个品牌，类似 Cornes 官网的品牌卡片
-- 每个按钮：品牌 logo、品牌名、产地、车辆数、半透明 logo 水印、品牌色光晕；「全部品牌」按钮使用 WARMGLOW logo
-- **暂时不使用车辆照片作为按钮背景**（已去掉）
-- 品牌按钮使用 7 个品牌 logo（`assets/logos/`，来源 filippofilip95/car-logos-dataset），统一处理成暖象牙色单色版本，按钮左上角显示，右下角为极淡的水印；路径在 `index.html` 的 `BRAND_LOGOS`。logo 为各品牌商标，仅用于标示车辆品牌
-
-### 其他筛选
-- **精选**：全部车辆 / ★ WARMGLOW 精选 / 按标签（同车型首选、超值、价格合理、低里程、准新车、Cornes 认证、稀有）
-- **车型**：选中品牌后出现该品牌的车型系列（Porsche 911 细分见第 1 节）
-- **马来西亚进口**：全部 / 可立即进口 / 需在日本等待
-- **来源**：全部 / Cornes Motors / Carsensor / 近 2 天新上架
-- **排序**：**推荐排序（默认，近 2 天新上架的车排最前，见第 3 节）**、登记日期最新、登记日期最早、价格低→高、价格高→低、里程最少
-- **汇率**：1 JPY = X MYR，默认 `0.0258`（约值，可在页面修改，记忆在浏览器本地）
-
-### 车辆卡片
-- 照片左上：登记年月；其下「新 / NEW」标签（近 2 天新上架）
-- 照片右上：★ 精选（**不显示来源**，来源只在详情页和来源筛选中体现）
-- 照片左下：需在日本等待进口时显示可进口月份
-- 照片下方：车型名、精选标签、里程、外观色、所在地、税前日元价、税前马币价
-
-### 详情页
-- **上下排列**：照片在上（4:3 画框、居中、两侧留白、圆角，照片铺满画框不留灰边；高度约占屏幕 68%（竖屏约 54%），下方缩略图和车辆信息可直接露出；完整原图在「查看大图」中），缩略图在下，车辆信息在最下（宽屏分左右两栏：价格 / 参数）
-- 照片：左右滑动切换——照片跟手移动，松手后滑到下一张或回弹（滑动超过约 1/5 宽度或快速轻扫即翻页），前后相邻照片预先加载，翻页时不闪白；上下拖动仍可滚动页面；箭头按钮、键盘左右键同样带滑动动画，点缩略图则快速淡入切换。点击照片或「⤢ 查看大图」按钮进入全屏大图（同样可滑动），点空白处或 × / Esc 关闭
-- 显示内容：
-  - 车辆型号名称（含版本，如 911 Carrera 4 GTS Cabriolet）
-  - 车辆图片（来源页面上的全部照片，含内饰；Carsensor 常见 30–50 张，Cornes 常见 40–55 张）
-  - **税前日元价**（= 含税标价 ÷ 1.1，出口买家通常按此价支付）
-  - **税前价换算马币**
-  - **含税日元价**（日本标价含 10% 消费税）
-  - 支付总额（含手续费）
-  - 里程
-  - **登记年月**（月份缺失时用车检月份，并注明「月份取自车检」）
-  - 外观颜色、内饰颜色
-  - 马来西亚进口状态、方向盘、车检到期、排量、变速箱、展厅/经销商（英文）
-  - 精选理由（比预期价格高/低多少、对比了多少台同款）
-  - 原始页面链接（Cornes 或 Carsensor）
-- 价格面议（応談）的车显示「价格面议」，按价格排序时排最后
-
-### iPad / 触屏适配
-- 所有按钮触控面积 ≥ 44px；输入框字号 16px（避免 iOS 自动放大）
-- 触屏无悬停效果，按下有缩放反馈；去除双击放大延迟
-- 适配刘海与底部安全区；支持「添加到主屏幕」全屏使用（`apple-touch-icon.png`）
-- 已在 820×1180、1180×820、744×1133、390×844、1440×900 下检查，无横向溢出
-
----
+英文默认、可切中文；品牌卡片 + 车型 / 精选 / 进口状态 / 来源筛选；推荐排序（默认）等 6 种排序；详情页上下排列、跟手滑动照片、税前/含税日元与马币价格；iPad 触屏适配。
+→ 详见 [docs/requirements.md 第 3 节](docs/requirements.md#3-页面功能)
 
 ## 3. 精选（WARMGLOW Picks）方法
 
-1. 按车型系列分组（如 911 Carrera、911 GTS、911 GT3、911 Turbo、911 Cabriolet、Roma Spider、Urus、Grecale、Artura…）
-2. 每个系列内，对税前价格取对数，用 **版本（固定效应）+ 年份 + log(里程)** 做岭回归，得到每台车的「预期价格」；样本少于 4 台时用中位数
-3. 偏差 = 实际税前价 ÷ 预期价 − 1（负数 = 比市场便宜）
-4. 每个系列分配 1–3 个名额（`round(√n × 0.32)`，至少 1、至多 3），保证**每个车型都有精选**
-5. 排序分数 = −偏差×100，加分：里程 ≤ 1,000 km（+2）、Cornes 车源（+1.5）、已可进口（+1）；扣分：里程 > 25,000 km（−2）、> 40,000 km（−4）
-6. 只从「登记满 6 个月、无左右舵冲突」的车中挑选
-7. 当前共 51 台（37 个车型系列，原需求「约 30 台，无需严格」；911 细分后由 46 台增至 51 台）
-
-标签规则：同车型首选（系列第 1 名）、超值（偏差 ≤ −5% 且同系列 ≥ 3 台）、价格合理（−5% ~ +2%）、低里程（≤ 1,000 km）、准新车（≤ 300 km）、Cornes 认证（Cornes 车源）、稀有（同系列 ≤ 2 台）
-
-「市场」指本次抓取的全部日本右舵在售车，不含成交数据。
-
-### 推荐排序（默认排序）
-`picks.py` 为每台车计算一个相对分数（只用于排序，不显示），写入 `data/rec.json`，由 `emit.py` 作为 DATA 第 22 列输出：
-- 品牌权重：Ferrari / Lamborghini +3、Rolls-Royce +1.6、McLaren +1.2、Bentley +1、Porsche +0.6、Maserati 0
-- 价格：+1.5 × log10(含税价 ÷ 1000 万日元)，越贵越靠前；价格面议用同车型中位价
-- 性价比：+6 × 相对市场的折扣（上限 ±25%），比预期价便宜越多越靠前
-- 加减分：WARMGLOW 精选 +0.4；需在日本等待进口 −0.2；左右舵冲突 −1
-- 登记日期：登记越早越靠前（马来西亚进口税按车龄折算，越早的车税越低），每满 1 年 +0.3，上限 +1.2（满 4 年）；只有登记年份时按当年 12 月算
-- 新上架：`data/cars.json` 为每台车记录首次出现日期 `first`（马来西亚日期）。今天或昨天首次出现的车 +10（整体排在最前，带「新 / NEW」标签），之后第 2–6 天加分逐日递减（+1.5 → +0.3），第 7 天起不再加分。2026-11-21 已在售的车 `first` 记为 2026-11-21
-
----
+同车型系列内用岭回归估算预期价格，挑出相对市场更划算的车，每个系列 1–3 台；推荐排序综合新上架、品牌、价格、性价比和登记日期。
+→ 详见 [docs/picks-and-ranking.md](docs/picks-and-ranking.md)
 
 ## 4. 已知限制
 
-- Carsensor 没有内饰颜色字段，大多数 Carsensor 车辆显示「未标注」
-- Carsensor 只提供登记年份，月份由车检月份推算（新车首次车检为 3 年后）
-- 少数 Carsensor 车辆本身只上传了 1–3 张照片
-- 约 29 台价格面议
-- 车架号只有末三位，去重存在极小概率误判（如两台 2025 年 296 GTS 末三位同为 904，但颜色、价格不同，均保留）
-- 图片直接引用来源网站地址：在 Claude 应用的文件预览中不会显示，需在浏览器或线上地址打开；来源网站下架后图片会失效
-- 汇率为约值，需按实际调整
+→ 详见 [docs/requirements.md 第 5 节](docs/requirements.md#5-已知限制)
 
 ---
 
 ## 5. 数据更新流程
 
-抓取需要在 Claude 桌面应用的内置浏览器（或 Chrome 插件）中执行，云端环境无法直接访问 Cornes / Carsensor。脚本在 `tools/scrape/`，粘贴到对应网站页面的控制台执行。
+抓取需要在 Claude 桌面应用的内置浏览器（或 Chrome 插件）中执行，云端环境无法直接访问 Cornes / Carsensor。脚本在 `tools/scrape/`，粘贴到对应网站页面的控制台执行。规则背景、质量闸门和处理惯例见 [docs/data-update.md](docs/data-update.md)。
 
 ### 5.1 原则：每天增量、低频访问
 - 每次请求之间随机间隔 3–7 秒；遇到 HTTP 403 / 429 或验证码页面立即停止，不重试
 - 每天只读**列表页**（Carsensor 约 25–30 页 + Cornes 2 个页面），据此判断新上架 / 已售出 / 调价
 - 只对**新上架**的车打开详情页（通常每天 5–20 台）
-- 全量详情刷新（照片、价格校对）每周或每月一次即可，约 1 小时
+- 全量详情刷新（照片、价格校对）只在用户要求时做，约 1 小时
 - 车源状态保存在 `data/cars.json`（每行一台车），是增量比对的基准，每次更新都要提交
 
 ### 5.2 每日步骤
@@ -149,7 +59,7 @@
 - Cornes 两个页面的右舵车（`sfid` + 价格）与 `data/cars.json` 完全一致时，可以不写 `cornes_page_*.json`，`build.py` 会沿用上一版 Cornes 数据
 - Carsensor 列表中不在 `cars.json` 里的车，很多是 Cornes 自家车（本体价、总额与某台 Cornes 车完全相同）或左舵车，它们最终会被去重/过滤；价格与 Cornes 车完全一致的可以从 `cs_list.json` 中剔除，不必抓详情页
 
-### 5.3 全量刷新（每周/每月）
+### 5.3 全量刷新（仅在用户要求时）
 同上，但第 4 步对**所有**车执行：Carsensor `WG.csDetails(WG.list.map(x => x.id))`，分批用 `WG.dumpCompact(ids)` 导出（只含照片、车架号、方向盘、价格）；Cornes `WG.cornesGallery()`（不带参数 = 本页全部右舵车）。
 
 ## 6. 文件结构
@@ -158,7 +68,8 @@
 index.html             网页（含样式、脚本、数据）
 apple-touch-icon.png   iPad「添加到主屏幕」图标
 .nojekyll              GitHub Pages 直接发布静态文件
-README.md              本文件
+README.md              本文件（概览、操作步骤、每日更新记录）
+docs/                  需求文档（需求说明、精选与排序方法、运维要求、需求变更记录）
 data/
   cars.json            当前车源状态（增量比对基准，每行一台）
   data.json, picks.json 中间结果
