@@ -94,6 +94,7 @@ def shop(s):
 # ---------- models ----------
 def model_po(m,h):
     h=h.replace('ポルシェ','').strip()
+    h=re.sub(r'カレラ\s*S\s*AW|カレラSホイール','',h)   # "カレラSAW" = Carrera S wheels, not the variant
     cab='カブリオレ' in m or 'カブリオレ' in h[:20]
     tg=re.search(r'タルガ\s*4\s*GTS|タルガ4GTS',h) and 'Targa 4 GTS' or (re.search(r'タルガ\s*4\s*S|タルガ4S',h) and 'Targa 4S') or (('タルガ' in h[:20]) and 'Targa 4')
     if 'ダカール' in m or 'ダカール' in h[:15]: v='Dakar'
