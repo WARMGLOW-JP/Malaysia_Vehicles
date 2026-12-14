@@ -1,2 +1,4 @@
 __pycache__/
 data/scrape/
+data/history.json
+data/history.csv
