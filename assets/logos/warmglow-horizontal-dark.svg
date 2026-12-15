@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1376 256" width="1376" height="256" role="img" aria-label="WARMGLOW">
+<title>WARMGLOW</title>
+<defs><linearGradient id="wg-amber" gradientUnits="userSpaceOnUse" x1="6" y1="96" x2="143" y2="137"><stop stop-color="#D96322"/><stop offset="1" stop-color="#EC8E21"/></linearGradient></defs>
+<g transform="translate(0 0) scale(1)" fill="url(#wg-amber)" class="symbol">
+  <path d="M0 0H42V165a12 12 0 0 0 24 0v-56h28v106a13 13 0 0 0 26 0v-43a14 14 0 0 0-14-14v-14h42v71a41 41 0 0 1-82 0v-11.84243A40 40 0 0 1 14 165V28A14 14 0 0 0 0 14Z"/>
+  <path d="M66 95V77a41 41 0 0 1 82 0v52h-28V77a13 13 0 0 0-26 0v18Z"/>
+</g>
+<g transform="translate(234 78) scale(1)" fill="#FAF9F6" fill-rule="evenodd" class="name">
+  <path transform="translate(0 0)" d="M0 0H19L48 72 76 0H90L118 72 147 0H166L124 100H111L83 29 55 100H42Z"/>
+  <path transform="translate(176 0)" d="M0 100 46 0H63L109 100H90L80 77H29L19 100ZM36 61H73L54.5 19Z"/>
+  <path transform="translate(320 0)" d="M0 100V0H48C73 0 87 12 87 33C87 49 78 60 62 64L92 100H70L42 66H18V100ZM18 50H47C61 50 69 44 69 33S61 16 47 16H18Z"/>
+  <path transform="translate(448 0)" d="M0 100V0H17L54 51 91 0H108V100H90.5V29L54 78 17.5 29V100Z"/>
+  <path transform="translate(596 0)" d="M98 14 87 27C78 19 69 15 55 15C34 15 19 30 19 50C19 71 34 85 56 85C67 85 77 82 84 77V58H54V43H101V85C89 95 73 102 55 102C23 102 0 80 0 50C0 21 23 -2 55 -2C73 -2 87 4 98 14Z"/>
+  <path transform="translate(738 0)" d="M0 0H18V84H76V100H0Z"/>
+  <path transform="translate(839 0)" d="M0 50C0 20 24 -2 55 -2S110 20 110 50 86 102 55 102 0 80 0 50ZM18.5 50C18.5 70 34 85.5 55 85.5S91.5 70 91.5 50 76 14.5 55 14.5 18.5 30 18.5 50Z"/>
+  <path transform="translate(976 0)" d="M0 0H19L48 72 76 0H90L118 72 147 0H166L124 100H111L83 29 55 100H42Z"/>
+</g>
+</svg>

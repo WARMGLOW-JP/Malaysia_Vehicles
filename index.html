@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WARMGLOW">
 <meta name="theme-color" content="#0f0a07">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
 <title>WARMGLOW — Ferrari · Lamborghini · Rolls-Royce · RHD 2022+</title>
@@ -41,7 +43,8 @@ nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(18px);-webkit-backdrop
 nav{padding-top:env(safe-area-inset-top)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
 .wrap{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none}.logo img{height:34px;width:auto;filter:drop-shadow(0 0 10px rgba(243,140,71,.45))}.logo b{font:500 17px Inter;letter-spacing:.32em;background:linear-gradient(90deg,var(--glow1),var(--glow2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .logo{display:flex;align-items:center;min-width:0;margin-right:12px}
+nav .logo img{display:block;height:auto;width:183px;max-width:100%}
 .nav-r{display:flex;gap:10px;align-items:center}
 .pill{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);border-radius:999px;padding:8px 14px;font:500 13px Inter;cursor:pointer;transition:.25s}
 .pill:hover{border-color:rgba(255,180,110,.45);background:rgba(255,150,80,.08)}
@@ -83,7 +86,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--glow2),var(--glo
 .btile:hover .emblem.logo img,.btile.on .emblem.logo img{opacity:1}
 .btile .wm img{height:132px;width:auto;max-width:200px;object-fit:contain;opacity:.05;filter:none}
 .btile.on .wm img{opacity:.08}
-.btile.all .emblem.logo img{filter:drop-shadow(0 0 10px rgba(243,140,71,.4))}
+.btile.all .emblem.logo img{opacity:1}
 @media (max-width:700px){.emblem.logo{height:36px}.emblem.logo img{max-height:36px;max-width:80px}.btile .wm img{height:104px}}
 .btile .bn{font-weight:500;letter-spacing:.24em;text-transform:uppercase;font-size:14px}
 .btile .bo{font-size:12px;color:var(--dim);margin-top:2px}
@@ -238,7 +241,7 @@ input.rate{width:92px;text-align:center}
   .grid{grid-template-columns:1fr}
   .info{padding:20px}
   .info h2{font-size:34px}
-  .logo b{font-size:14px;letter-spacing:.26em}
+  nav .logo img{width:161px}
 }
 footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--dim);font-size:12px;line-height:1.7}
 
@@ -256,7 +259,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--dim);fon
 <body>
 
 <nav><div class="wrap">
-  <a class="logo" href="#"><img src="data:image/png;base64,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" alt="WARMGLOW logo"><b>WARMGLOW</b></a>
+  <a class="logo" href="#"><img src="assets/logos/warmglow-horizontal-dark.svg" width="183" height="34" alt="WARMGLOW"></a>
   <div class="nav-r">
     <button class="pill on" data-lang="en">EN</button>
     <button class="pill" data-lang="zh">中文</button>
@@ -389,7 +392,7 @@ function renderFilters(){
   const br=$("#brandRow"); br.innerHTML="";
   ["ALL",...BRAND_ORDER].forEach(k=>{
     const m=BRAND_META[k], n=k==="ALL"?CARS.length:CARS.filter(c=>c.brand===k).length;
-    const logo=k==="ALL"?"assets/logos/warmglow.png":BRAND_LOGOS[k];
+    const logo=k==="ALL"?"assets/logos/warmglow-mark.svg":BRAND_LOGOS[k];
     const b=document.createElement("button"); b.className="btile"+(k==="ALL"?" all":"")+(brandF===k?" on":""); b.style.setProperty("--tint",m.tint);
     const ph=(CARS.filter(c=>(k==="ALL"||c.brand===k)&&c.pick)[0]||CARS.find(c=>k==="ALL"||c.brand===k)||{imgs:[""]}).imgs[0];
     b.innerHTML=`<span class="wm">${logo?`<img src="${logo}" alt="">`:m.mono}</span><span class="emblem${logo?" logo":""}">${logo?`<img src="${logo}" alt="${k==="ALL"?"WARMGLOW":BRANDS[k]}">`:m.mono}</span><span class="bc">${n}</span><span><div class="bn">${k==="ALL"?t("allBrands"):BRANDS[k]}</div><div class="bo">${k==="ALL"?t("allSub"):m.o}</div></span>`;

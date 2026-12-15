@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 256" width="148" height="256" role="img" aria-label="WARMGLOW">
+<title>WARMGLOW</title>
+<defs><linearGradient id="wg-amber" gradientUnits="userSpaceOnUse" x1="6" y1="96" x2="143" y2="137"><stop stop-color="#D96322"/><stop offset="1" stop-color="#EC8E21"/></linearGradient></defs>
+<g transform="translate(0 0) scale(1)" fill="url(#wg-amber)" class="symbol">
+  <path d="M0 0H42V165a12 12 0 0 0 24 0v-56h28v106a13 13 0 0 0 26 0v-43a14 14 0 0 0-14-14v-14h42v71a41 41 0 0 1-82 0v-11.84243A40 40 0 0 1 14 165V28A14 14 0 0 0 0 14Z"/>
+  <path d="M66 95V77a41 41 0 0 1 82 0v52h-28V77a13 13 0 0 0-26 0v18Z"/>
+</g>
+</svg>

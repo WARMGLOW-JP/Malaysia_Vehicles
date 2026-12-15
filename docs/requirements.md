@@ -48,7 +48,7 @@ Carsensor 品牌代码：`FE` Ferrari · `LG` Lamborghini · `RR` Rolls-Royce ·
 ### 3.1 通用
 | 编号 | 需求 |
 |---|---|
-| U-01 | 网站名称 **WARMGLOW**，使用公司 logo（橙金渐变 `#f38c47 → #ffc957`），暗色暖光风格 |
+| U-01 | 网站名称 **WARMGLOW**，使用公司横版 logo（橙金渐变 `#D96322 → #EC8E21`，暖白字标），暗色暖光风格 |
 | U-02 | 默认语言**英文**，右上角可切换**中文** |
 | U-03 | 不要顶部 hero banner，不要车辆统计区（已删除） |
 | U-04 | 列表每次显示 48 台，底部「加载更多」 |
@@ -60,7 +60,7 @@ Carsensor 品牌代码：`FE` Ferrari · `LG` Lamborghini · `RR` Rolls-Royce ·
 | U-10 | 8 个按钮：全部品牌 + 7 个品牌，风格参考 Cornes 官网品牌卡片 |
 | U-11 | 每个按钮：品牌 logo、品牌名、产地、车辆数、半透明 logo 水印、品牌色光晕 |
 | U-12 | 品牌 logo 放在 `assets/logos/`（来源 filippofilip95/car-logos-dataset），统一处理成暖象牙色单色、低调风格；左上角显示，右下角极淡水印；路径在 `index.html` 的 `BRAND_LOGOS`。logo 为各品牌商标，仅用于标示车辆品牌 |
-| U-13 | 「全部品牌」按钮使用 WARMGLOW logo |
+| U-13 | 「全部品牌」按钮使用 WARMGLOW 独立图形及其水印 |
 | U-14 | **不使用车辆照片作为按钮背景**（已去掉） |
 
 ### 3.3 其他筛选与排序

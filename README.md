@@ -66,6 +66,7 @@
 
 ```
 index.html             网页（含样式、脚本、数据）
+brand/WARMGLOW-Logo.zip  品牌素材包（SVG、PNG、图标和预览）
 apple-touch-icon.png   iPad「添加到主屏幕」图标
 .nojekyll              GitHub Pages 直接发布静态文件
 README.md              本文件（概览、操作步骤、每日更新记录）
