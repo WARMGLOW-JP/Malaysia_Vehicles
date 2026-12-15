@@ -18,7 +18,7 @@ SHOP_EN = {
 "Vento ヴェント":"Vento","World Star Enterprise 本社ショールーム":"World Star Enterprise","World Star Enterprise 静岡ショールーム":"World Star Enterprise Shizuoka","YMC ヨシダ自動車株式会社":"YMC Yoshida",
 "drecarw.com 欧州車・ポルシェ専門店":"drecarw.com","i fours 神戸":"i fours Kobe","アクセルワールド":"Axel World","アクセル自動車販売":"Axel Jidosha","アペルタ名古屋":"Aperta Nagoya",
 "アークギャラリー千葉北ショールーム":"Arc Gallery Chiba-Kita","インポートカー グローバル":"Import Car Global","ウイング 前橋インター店":"Wing Maebashi","エンマン コーポレーション":"Enman Corporation",
-"オートウェブ ギア":"Autoweb Gear","オートガレージアラン":"Auto Garage Alan","オートモーション株式会社":"Auto Motion","株式会社カーロード":"Car Road","ライトタイマー":"Light Timer","カーウイングフクオカ":"Car Wing Fukuoka","カーミニーク 上尾TOWER店 JU適正販売店":"Carminique Ageo",
+"オートウェブ ギア":"Autoweb Gear","オートガレージアラン":"Auto Garage Alan","オートモーション株式会社":"Auto Motion","株式会社カーロード":"Car Road","ライトタイマー":"Light Timer","TAX南堺店":"TAX Minami-Sakai","カーウイングフクオカ":"Car Wing Fukuoka","カーミニーク 上尾TOWER店 JU適正販売店":"Carminique Ageo",
 "ガリバー 248号岡崎店":"Gulliver Okazaki","ガリバー 50号小山店":"Gulliver Oyama","ガリバー 浦安やなぎ通り店":"Gulliver Urayasu","ガリバー 豊川インター店":"Gulliver Toyokawa","ガルウィング 松山店":"Gullwing Matsuyama",
 "ガレージM3 ガレージエムスリー":"Garage M3","クラブユーロプレミアム(株)クラブユーロ":"Club Euro Premium","クルマ買取LABO 奈良本社":"Kuruma Kaitori Labo Nara","グッドディール グッドディール大阪/株式会社グッドディール":"Good Deal Osaka",
 "グラーツオートモビール":"Graz Automobile","グレート・インターナショナル":"Great International","ケーエムオートワークス 福岡店":"KM Autoworks Fukuoka","ゲレンデ&ハイエンドSUV専門店 G class":"G Class",
