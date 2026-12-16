@@ -1,0 +1,124 @@
+/* WARMGLOW — Goo-net scraper. Paste into the browser console (or javascript_tool) on any
+   https://www.goo-net.com page. Same rules as the Carsensor script: random 3–7 s between requests,
+   stops by itself on HTTP 403/429 or a captcha page. Goo-net pages are EUC-JP; decoded here.
+
+   Daily (incremental):
+     await WG.gooListAll()           // ~11 list pages (RHD, 2022+, 7 brands, Porsche 911 only) → WG.goo
+     WG.dumpGooList()                // JSON for data/scrape/goo_list.json
+     await WG.gooDetails(['7000…'])  // only the ids printed by `python3 build.py todo` (goonet_detail)
+     WG.dumpGooDetail()              // JSON for data/scrape/goo_detail.json
+   Progress: WG.status.  Hidden tab? run WG.fastTimers() first.
+*/
+window.WG = window.WG || {};
+(function (WG) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const jitter = (a, b) => a + Math.random() * (b - a);
+  WG.fastTimers = WG.fastTimers || (() => {
+    if (window.__wgT) return 'already on';
+    const w = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms)'])));
+    const cb = {}; let n = 0; w.onmessage = e => { const f = cb[e.data]; delete cb[e.data]; f && f(); };
+    const orig = window.setTimeout; window.__wgT = { w, orig };
+    window.setTimeout = function (f, ms, ...a) {
+      if (typeof f !== 'function' || !(ms >= 700 && ms <= 8000)) return orig.apply(window, arguments);
+      const id = ++n; cb[id] = () => f(...a); w.postMessage({ id, ms }); return 1e9 + id;
+    };
+    return 'on';
+  });
+  WG.DELAY = WG.DELAY || [3000, 7000];
+  // brand code → [url slug, maker_cd, car_cd (Porsche: 911 only)]
+  WG.GOO = { FE: ['FERRARI', '3010'], LG: ['LAMBORGHINI', '3030'], RR: ['ROLLS-ROYCE', '2520'], BE: ['BENTLEY', '2525'],
+             MS: ['MASERATI', '3015'], ML: ['MCLAREN', '2568'], PO: ['PORSCHE', '2045', '20451501'] };
+  const zen = s => (s || '').replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/　/g, ' ').replace(/\s+/g, ' ').trim();
+  const man = s => { const m = (s || '').replace(/,/g, '').match(/([\d.]+)\s*万円/); return m ? Math.round(parseFloat(m[1]) * 10000) : 0; };
+
+  async function get(url, body) {
+    const r = await fetch(url, body ? { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body } : { credentials: 'include' });
+    if (r.status === 403 || r.status === 429) throw new Error('STOP HTTP ' + r.status);
+    if (r.status === 404 || r.status === 410) return null;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer(); const ct = r.headers.get('content-type') || '';
+    const t = new TextDecoder(/utf-8/i.test(ct) ? 'utf-8' : 'euc-jp').decode(buf);
+    if (/captcha|recaptcha|ロボットではありません|アクセスが集中/i.test(t) && !/search-card|車台番号/.test(t)) throw new Error('STOP captcha');
+    return t;
+  }
+
+  WG.parseGooList = (doc, b) => [...doc.querySelectorAll('.search-card')].map(c => {
+    const a = c.querySelector('a.search-card__title-link[href*="/usedcar/spread/goo/"]'); if (!a) return null;
+    const href = a.getAttribute('href').replace(/^https?:\/\/[^/]+/, '').split('#')[0];
+    const m = href.match(/\/(\d{10,})\.html/); if (!m) return null;
+    const t = c.innerText.replace(/\s+/g, ' ');
+    const body = man((t.match(/車両本体価格[^0-9応]*([\d.,]+万円)/) || [])[1]);
+    const total = man((t.match(/支払総額[^0-9応]*([\d.,]+万円)/) || [])[1]);
+    const year = +((t.match(/年式\s*(\d{4})/) || [])[1] || 0);
+    const kmS = (t.match(/走行距離\s*([\d.,]+万?km)/) || [])[1] || '';
+    const km = /万/.test(kmS) ? Math.round(parseFloat(kmS) * 10000) : +kmS.replace(/\D/g, '') || 0;
+    const addr = ((c.querySelector('.search-card__dealer-address') || {}).innerText || '').replace(/^住所：/, '');
+    return { id: m[1], b, href, body, total, year, km, title: zen(a.textContent).slice(0, 90), pref: (addr.match(/^(.+?[都道府県])/) || [])[1] || '' };
+  }).filter(Boolean);
+
+  WG.gooListAll = async (brands = Object.keys(WG.GOO)) => {
+    WG.goo = []; WG.status = { phase: 'goo-list', pages: 0, err: [] };
+    const seen = new Set();
+    try {
+      for (const b of brands) {
+        const [slug, mc, cc] = WG.GOO[b];
+        for (let off = 0; off < 2000; off += 50) {
+          const body = `maker_cd=${mc}${cc ? '&car_cd=' + cc : ''}&car_price=1&total_payment=1&nen1=2022&baitai=goo&search_type=car_search&page=${off / 50 + 1}&disp_mode=detail_list&offset=${off}&limit=50&search_flg=1&handle_position=right`;
+          const html = await get(`/usedcar/brand-${slug}/list/`, body);
+          WG.status.pages++;
+          if (!html) break;
+          const rows = WG.parseGooList(new DOMParser().parseFromString(html, 'text/html'), b);
+          const fresh = rows.filter(r => !seen.has(r.id)); fresh.forEach(r => { seen.add(r.id); WG.goo.push(r); });
+          await sleep(jitter(...WG.DELAY));
+          if (rows.length < 50 || !fresh.length) break;
+        }
+      }
+    } catch (e) { WG.status.err.push(String(e)); if (String(e).includes('STOP')) WG.status.stopped = String(e); }
+    WG.status.finished = true;
+    try { localStorage.setItem('WG_goo', JSON.stringify(WG.goo)); } catch (e) {}
+    return { cars: WG.goo.length, pages: WG.status.pages, stopped: WG.status.stopped || null };
+  };
+
+  WG.parseGooDetail = (html, id, href) => {
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    const th = {};
+    d.querySelectorAll('th').forEach(t => { const n = t.nextElementSibling; const k = t.textContent.replace(/\s+/g, ''); if (n && k && !(k in th)) th[k] = n.textContent.replace(/\s+/g, ' ').trim(); });
+    const car = [...d.querySelectorAll('a[href*="/car-"]')].map(a => (a.getAttribute('href').match(/\/brand-([^/]+)\/car-([^/]+)\//) || [])).find(m => m[2]);
+    const h1 = zen((d.querySelector('h1') || {}).textContent || '').replace(/（[^）]*[都道府県]）の中古車販売情報$/, '');
+    const shopEl = d.querySelector('.gn-detail-shop__name');
+    const imgs = [...new Set([...html.matchAll(/https?:\/\/picture\d*\.goo-net\.com\/[^"'\s)]+?\/J\/[^"'\s)]+?\.jpg/gi)].map(m => m[0]))];
+    return {
+      id, href, maker: car ? car[1] : '', slug: car ? car[2] : '', h1: h1.slice(0, 90),
+      year: th['年式(初度登録)'] || '', insp: th['車検'] || '', km: th['走行距離'] || '', color: zen(th['車体色'] || ''), handle: th['ハンドル'] || '',
+      vin: zen(th['車台番号下3桁'] || th['車台番号下３桁'] || '').replace(/[^0-9A-Z]/gi, ''), tm: zen(th['ミッション'] || ''), cc: th['排気量'] || '',
+      total: man(th['支払総額(税込)']), shop: zen(shopEl ? shopEl.textContent : ''), addr: zen((th['住所'] || '').replace(/MAPを開く/, '')), imgs
+    };
+  };
+
+  WG.gooDetails = async (ids) => {
+    WG.gdet = WG.gdet || JSON.parse(localStorage.getItem('WG_gdet') || '{}');
+    const byId = Object.fromEntries((WG.goo || JSON.parse(localStorage.getItem('WG_goo') || '[]')).map(x => [x.id, x]));
+    WG.status = { phase: 'goo-detail', done: 0, total: ids.length, err: [] };
+    for (const id of ids) {
+      if (WG.gdet[id]) { WG.status.done++; continue; }
+      const href = (byId[id] || {}).href;
+      if (!href) { WG.status.err.push([id, 'no href']); WG.status.done++; continue; }
+      try {
+        const html = await get(href);
+        WG.gdet[id] = html ? WG.parseGooDetail(html, id, href) : { id, gone: true };
+      } catch (e) {
+        WG.status.err.push([id, String(e)]);
+        if (String(e).includes('STOP')) { WG.status.stopped = String(e); break; }
+      }
+      WG.status.done++;
+      try { localStorage.setItem('WG_gdet', JSON.stringify(WG.gdet)); } catch (e) {}
+      await sleep(jitter(...WG.DELAY));
+    }
+    WG.status.finished = true;
+    return WG.status;
+  };
+
+  WG.dumpGooList = () => JSON.stringify(WG.goo);
+  // photo URLs share long prefixes: store them once per car (→ data/scrape/goo_detail.json)
+  WG.dumpGooDetail = (ids = Object.keys(WG.gdet || {})) => JSON.stringify(Object.fromEntries(ids.filter(i => WG.gdet[i]).map(i => [i, WG.gdet[i]])));
+})(window.WG);
