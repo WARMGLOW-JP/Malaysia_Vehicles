@@ -150,12 +150,22 @@ window.WG = window.WG || {};
     }
     return { n: WG.goo.length, sold: Object.keys(mine).filter(g => !seen.has(g)), price, fresh, need: WG.gooNeed.length };
   };
+  // photos: dir:prefix:items;…  item = suffix or a~b (numeric run, zero padded) → https://picture1.goo-net.com/<dir>/J/<prefix><suffix>.jpg
+  WG.gooImgEnc = (imgs) => {
+    const g = []; for (const u of imgs || []) { const m = u.match(/goo-net\.com\/(.+)\/J\/([^/]+)\.jpg$/); if (!m) continue; if (g.length && g[g.length - 1][0] === m[1]) g[g.length - 1][1].push(m[2]); else g.push([m[1], [m[2]]]); }
+    return g.map(([dir, fs]) => {
+      let p = fs[0]; for (const f of fs) while (!f.startsWith(p)) p = p.slice(0, -1);
+      if (fs.length > 1) p = p.replace(/\d+$/, ''); else p = '';
+      const out = []; let i = 0; const sf = fs.map(f => f.slice(p.length));
+      while (i < sf.length) { let j = i; while (j + 1 < sf.length && /^\d+$/.test(sf[j + 1]) && /^\d+$/.test(sf[j]) && sf[j + 1].length === sf[i].length && +sf[j + 1] === +sf[j] + 1) j++; out.push(j > i + 1 ? sf[i] + '~' + sf[j] : j > i ? sf[i] + ',' + sf[j] : sf[i]); i = j + 1; }
+      return dir + ':' + p + ':' + out.join(',');
+    }).join(';');
+  };
   WG.gooDiffTsv = d => [...d.sold.map(g => 'S\t' + g), ...d.price.map(r => 'P\t' + r), ...d.fresh.map(r => 'F\t' + r)].join('\n');
   // compact detail lines: id, slug, year, insp, km, color, handle, vin, tm, cc, shop, addr, imgs (dir:f1,f2;dir:f3)
   WG.dumpGooDetailTsv = (ids) => ids.filter(i => WG.gdet[i]).map(i => {
     const d = WG.gdet[i]; if (d.gone) return i + '\tGONE';
-    const g = []; for (const u of d.imgs || []) { const m = u.match(/goo-net\.com\/(.+)\/J\/([^/]+)\.jpg$/); if (!m) continue; if (g.length && g[g.length - 1][0] === m[1]) g[g.length - 1][1].push(m[2]); else g.push([m[1], [m[2]]]); }
-    return [WG.gid(d), d.slug, d.year, d.insp.replace(/\s*納期.*$/, ''), d.km, d.color, d.handle, d.vin, d.tm, d.cc, d.shop, d.addr, g.map(x => x[0] + ':' + x[1].join(',')).join(';')].map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t');
+    return [WG.gid(d), d.slug, d.year, d.insp.replace(/\s*納期.*$/, ''), d.km, d.color, d.handle, d.vin, d.tm, d.cc, d.shop, d.addr, WG.gooImgEnc(d.imgs)].map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t');
   }).join('\n');
   // photo URLs share long prefixes: store them once per car (→ data/scrape/goo_detail.json)
   WG.dumpGooDetail = (ids = Object.keys(WG.gdet || {})) => JSON.stringify(Object.fromEntries(ids.filter(i => WG.gdet[i]).map(i => [i, WG.gdet[i]])));

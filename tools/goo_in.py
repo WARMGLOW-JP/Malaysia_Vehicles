@@ -37,7 +37,7 @@ for p in sorted(glob.glob(os.path.join(SCRAPE, 'goo_detail*.txt'))):
         d, i = split_gid(f[0])
         if f[1] == 'GONE': det[i] = {'gone': True}; continue
         x = dict(zip(K, f[1:12])); x['id'] = i
-        x['imgs'] = [f'https://picture1.goo-net.com/{g.split(":")[0]}/J/{n}.jpg' for g in (f[12].split(';') if len(f) > 12 and f[12] else []) for n in g.split(':')[1].split(',')]
+        x['imgs'] = goo_img_dec(f[12] if len(f) > 12 else '')
         det[i] = x
 save(DP, det)
 print('goo list', len(L), '(on site', len(L) - len(fresh), '| fresh', len(fresh), '| sold', len(sold), '| price', len(price), ') | details', len(det))

@@ -32,3 +32,36 @@ def save_state(cars):
 
 def save(path, obj):
     with open(path, 'w', encoding='utf-8') as f: json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+
+GOO_IMG = 'https://picture1.goo-net.com/'
+def goo_img_dec(e):
+    """dir:prefix:items;…  item = suffix or a~b (zero-padded numeric run) – see WG.gooImgEnc in tools/scrape/goonet.js"""
+    out = []
+    for g in (e or '').split(';'):
+        if not g: continue
+        d, p, items = g.split(':', 2)
+        for it in items.split(','):
+            if '~' in it:
+                a, b = it.split('~'); out += [f'{GOO_IMG}{d}/J/{p}{str(n).zfill(len(a))}.jpg' for n in range(int(a), int(b) + 1)]
+            else: out.append(f'{GOO_IMG}{d}/J/{p}{it}.jpg')
+    return out
+def goo_img_enc(imgs):
+    import re
+    groups = []
+    for u in imgs:
+        m = re.match(r'https://picture1\.goo-net\.com/(.+)/J/([^/]+)\.jpg$', u)
+        if not m: continue
+        if groups and groups[-1][0] == m.group(1): groups[-1][1].append(m.group(2))
+        else: groups.append((m.group(1), [m.group(2)]))
+    res = []
+    for d, fs in groups:
+        p = os.path.commonprefix(fs) if len(fs) > 1 else ''
+        p = re.sub(r'\d+$', '', p) if len(fs) > 1 else ''
+        sf = [f[len(p):] for f in fs]; out = []; i = 0
+        while i < len(sf):
+            j = i
+            while j + 1 < len(sf) and sf[j + 1].isdigit() and sf[j].isdigit() and len(sf[j + 1]) == len(sf[i]) and int(sf[j + 1]) == int(sf[j]) + 1: j += 1
+            out.append(sf[i] + '~' + sf[j] if j > i + 1 else (sf[i] + ',' + sf[j] if j > i else sf[i])); i = j + 1
+        res.append(d + ':' + p + ':' + ','.join(out))
+    return ';'.join(res)

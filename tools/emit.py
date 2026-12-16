@@ -11,14 +11,7 @@ def enc(imgs):
     if imgs[0].startswith(CN_IMG):
         folder = imgs[0][len(CN_IMG):].split('/')[0]
         return 'c|' + folder + '|' + ','.join(u.split('/')[-1] for u in imgs if u.startswith(CN_IMG + folder + '/'))
-    if imgs[0].startswith('https://picture1.goo-net.com/'):       # g|dir:f1,f2;dir:f3  (dir without /J, file without .jpg)
-        groups = []
-        for u in imgs:
-            m = re.match(r'https://picture1\.goo-net\.com/(.+)/J/([^/]+)\.jpg$', u)
-            if not m: continue
-            if groups and groups[-1][0] == m.group(1): groups[-1][1].append(m.group(2))
-            else: groups.append((m.group(1), [m.group(2)]))
-        return 'g|' + ';'.join(d + ':' + ','.join(fs) for d, fs in groups)
+    if imgs[0].startswith(GOO_IMG): return 'g|' + goo_img_enc(imgs)
     main = ''; ml = []; folder = ''
     for u in imgs:
         m = re.match(r'https://ccsrpcma\.carsensor\.net/CSphoto/bkkn/(.+)/([^/]+)$', u)

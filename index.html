@@ -320,6 +320,8 @@ const BRAND_META = {ALL:{mono:"W",tint:"#f38c47"},FERRARI:{mono:"F",tint:"#e0402
 const CN_IMG="https://static-cornes.s3.amazonaws.com/tzy0td2h07pi/public/web/master/";
 function decImgs(e){ if(!e) return []; const p=e.split("|");
   if(p[0]==="c") return p[2].split(",").map(f=>CN_IMG+p[1]+"/"+f);
+  if(p[0]==="g") return p.slice(1).join("|").split(";").flatMap(g=>{const [d,pre,its]=g.split(":"), u=s=>"https://picture1.goo-net.com/"+d+"/J/"+pre+s+".jpg";
+    return its.split(",").flatMap(s=>{ if(!s.includes("~")) return [u(s)]; const [a,b]=s.split("~"), o=[]; for(let n=+a;n<=+b;n++) o.push(u(String(n).padStart(a.length,"0"))); return o; }); });
   const folder=p[1], U=folder.split("/").pop(); const out=[]; if(p[2]) out.push("https://ccsrpcma.carsensor.net/CSphoto/bkkn/"+folder+"/"+p[2]);
   if(p[3]) p[3].split(",").forEach(s=>out.push("https://ccsrpcml.carsensor.net/CSphoto/ml/"+folder+"/"+U+"_"+s+".jpg")); return out; }
 /* Malaysia import rule: car must be registered >= 12 months. Cars registered 6-11 months ago are kept and held in Japan until they qualify; under 6 months are hidden. Computed from today's date. */
@@ -327,22 +329,22 @@ const NOW=new Date(), NOWM=NOW.getFullYear()*12+NOW.getMonth()+1;
 const regM=c=>{const [y,m]=c.reg.split("/").map(Number); return y*12+(m||12);};
 const ymFmt=n=>{const y=Math.floor((n-1)/12), m=n-y*12; return y+"/"+String(m).padStart(2,"0");};
 const ALL_CARS = DATA.map(r=>{ const [id,src,brand,model,family,reg,rfi,insp,km,ext,int,cc,tm,incl,total,sen,szh,im,flag,isNew,cur,rec]=r;
-  const c={id,src:src==="k"?"cornes":"carsensor",brand,model,family,reg,regFromInsp:!!rfi,insp,km,ext,int,cc,tm,incl,total,store:{en:sen,zh:szh},imgs:decImgs(im),flag:!!flag,isNew:!!isNew,curated:!!cur,
+  const c={id,src:src==="k"?"cornes":src==="g"?"goonet":"carsensor",brand,model,family,reg,regFromInsp:!!rfi,insp,km,ext,int,cc,tm,incl,total,store:{en:sen,zh:szh},imgs:decImgs(im),flag:!!flag,isNew:!!isNew,curated:!!cur,
     rec:rec||0, year:+reg.slice(0,4), excl:incl?Math.round(incl/1.1):0, pick:PICKS[id]||null,
-    url:src==="k"?"https://www.cornesmotors.com/usedcar"+(brand==="FERRARI"?"/ferrari":"")+"?sfid="+id:"https://www.carsensor.net/usedcar/detail/"+id+"/index.html"};
+    url:src==="k"?"https://www.cornesmotors.com/usedcar"+(brand==="FERRARI"?"/ferrari":"")+"?sfid="+id:src==="g"?"https://www.goo-net.com/usedcar/spread/goo/"+id.slice(1).replace("-","/")+".html":"https://www.carsensor.net/usedcar/detail/"+id+"/index.html"};
   c.age=NOWM-regM(c); c.elig=c.age>=12?"now":"hold"; c.holdUntil=ymFmt(regM(c)+12); return c; });
 const CARS = ALL_CARS.filter(c=>c.age>=6);
 
 /* i18n */
 const TAGS=["top","value","fair","lowkm","new","cornes","rare"];
 const T={
- en:{eyebrow:"Cornes Motors × Carsensor · RHD · 2022+",
+ en:{eyebrow:"Cornes Motors × Carsensor × Goo-net · RHD · 2022+",
    h1:"Right-hand drive, <em>warmly</em> curated.",
-   lede:"Every right-hand-drive Ferrari, Lamborghini and Rolls-Royce first registered in 2022 or later, from Cornes Motors and dealers across Japan on Carsensor. Duplicates removed.",
+   lede:"Every right-hand-drive Ferrari, Lamborghini and Rolls-Royce first registered in 2022 or later, from Cornes Motors and dealers across Japan on Carsensor and Goo-net. Duplicates removed.",
    hint:"⤢ View full size",import:"Malaysia import",pickBrand:"Choose a brand above to filter by model",newListing:"New in last 2 days",newBadge:"NEW",more:n=>`Show more · ${n} left`,auto:"Automatic",autoN:n=>`${n}-speed auto`,manualN:n=>`${n}-speed manual`,eligNow:"Eligible now",eligHold:"Hold in Japan",holdTo:"Ready",eligNowLong:"Registered over 12 months ago, can be imported now",eligHoldLong:d=>`Registered 6–12 months ago: buy now, keep in Japan, import from ${d}`,picks:"Selection",allCars:"All cars",picksOnly:"WARMGLOW Picks",pickBadge:"Pick",allBrands:"All brands",allSub:"7 brands · RHD · 2022+",
    tag_top:"Top pick in model",tag_value:"Great value",tag_fair:"Fair price",tag_lowkm:"Low mileage",tag_new:"Nearly new",tag_cornes:"Cornes certified",tag_rare:"Rare find",
    why:c=>{const p=c.pick, base=`${c.year} · ${c.km.toLocaleString("en-US")} km`; if(p.r==null) return `One of very few right-hand-drive ${c.model} listings in Japan (${base}), so there aren't enough comparable cars to benchmark the price.`; const d=Math.round(Math.abs(p.r)*100); return `${p.r<0?`About ${d}% below`:d===0?"In line with":`About ${d}% above`} the expected price for this model at this age and mileage (${base}), benchmarked against ${p.n} comparable RHD listings in Japan.${c.src==="cornes"?" Sold by Cornes with an approved-used warranty.":""}`;},
-   brand:"Brand",model:"Model",source:"Source",poa:"Price on request",poaNote:"Ask the dealer for a price",na:"Not listed",fromInsp:"(month from inspection)",flag:"· Cornes site says LHD — please confirm",srcCs:"View original listing on Carsensor →",all:"All",cars:"cars",shown:n=>`${n} car${n===1?"":"s"} shown`,
+   brand:"Brand",model:"Model",source:"Source",poa:"Price on request",poaNote:"Ask the dealer for a price",na:"Not listed",fromInsp:"(month from inspection)",flag:"· Cornes site says LHD — please confirm",srcCs:"View original listing on Carsensor →",srcGoo:"View original listing on Goo-net →",all:"All",cars:"cars",shown:n=>`${n} car${n===1?"":"s"} shown`,
    sRec:"Recommended",sNew:"Newest registration",sOld:"Oldest registration",sLow:"Price: low → high",sHigh:"Price: high → low",sKm:"Lowest mileage",
    preTax:"Price excl. tax (JPY)",postTax:"Price incl. 10% tax (JPY)",totalPay:"Total payment incl. fees (JPY)",myr:"Price excl. tax (MYR)",
    km:"Mileage",reg:"First registration",ext:"Exterior colour",int:"Interior colour",insp:"Inspection (shaken) until",
@@ -351,14 +353,14 @@ const T={
    inspInc:"Inspection done at sale",src:"View original listing on Cornes →",curated:"Curated Selezione",
    ev:"Electric",at8:"8-speed auto",at7:"7-speed dual-clutch",
    note:r=>`Japanese listings show prices including 10% consumption tax. "Excl. tax" = listed price ÷ 1.1, which is what an export buyer would usually pay. MYR uses 1 JPY = ${r} MYR (mid-market, approx.); change the rate in the filter bar.`,
-   foot:"Data from cornesmotors.com/usedcar, /usedcar/ferrari and carsensor.net (filters: right-hand drive, first registered 2022 or later; Porsche limited to the 911), last updated 16 Dec 2026. Cars marked NEW were not in the previous update. Cars Cornes lists on both sites appear once, matched by chassis-number suffix; Carsensor doesn't give the registration month, so the inspection month is used. Photos load straight from the Cornes and Carsensor image servers. Prices and availability change, so check with the showroom before you act on anything here. This is an unofficial showcase and isn't affiliated with Cornes, Carsensor, Ferrari, Lamborghini or Rolls-Royce."},
- zh:{eyebrow:"Cornes Motors × Carsensor · 右舵 · 2022年起",
+   foot:"Data from cornesmotors.com/usedcar, /usedcar/ferrari, carsensor.net and goo-net.com (filters: right-hand drive, first registered 2022 or later; Porsche limited to the 911), last updated 16 Dec 2026. Cars marked NEW were not in the previous update. A car listed on more than one site appears once (Cornes first, then Carsensor, then Goo-net), matched by chassis-number suffix or by year, mileage and price; Carsensor doesn't give the registration month, so the inspection month is used. Photos load straight from the Cornes, Carsensor and Goo-net image servers. Prices and availability change, so check with the showroom before you act on anything here. This is an unofficial showcase and isn't affiliated with Cornes, Carsensor, Goo-net, Ferrari, Lamborghini or Rolls-Royce."},
+ zh:{eyebrow:"Cornes Motors × Carsensor × Goo-net · 右舵 · 2022年起",
    h1:"右舵臻选，<em>温暖</em>呈现。",
-   lede:"汇总 Cornes Motors 与 Carsensor 全日本经销商在售的法拉利、兰博基尼、劳斯莱斯：2022 年及以后首次登记、右舵，已去重。",
+   lede:"汇总 Cornes Motors 与 Carsensor、Goo-net 全日本经销商在售的法拉利、兰博基尼、劳斯莱斯：2022 年及以后首次登记、右舵，已去重。",
    hint:"⤢ 查看大图",import:"马来西亚进口",pickBrand:"先在上方选择品牌，再按车型筛选",newListing:"近 2 天新上架",newBadge:"新",more:n=>`加载更多 · 还有 ${n} 台`,auto:"自动挡",autoN:n=>`${n} 速自动`,manualN:n=>`${n} 速手动`,eligNow:"可立即进口",eligHold:"需在日本等待",holdTo:"可进口",eligNowLong:"登记已满 12 个月，可直接进口",eligHoldLong:d=>`登记 6–12 个月：现在购买、暂放日本，${d} 起可进口`,picks:"精选",allCars:"全部车辆",picksOnly:"WARMGLOW 精选",pickBadge:"精选",allBrands:"全部品牌",allSub:"7 个品牌 · 右舵 · 2022 年起",
    tag_top:"同车型首选",tag_value:"超值",tag_fair:"价格合理",tag_lowkm:"低里程",tag_new:"准新车",tag_cornes:"Cornes 认证",tag_rare:"稀有",
    why:c=>{const p=c.pick, base=`${c.year}年 · ${c.km.toLocaleString("en-US")} km`; if(p.r==null) return `日本在售的右舵 ${c.model} 极少（${base}），没有足够的同款车来对比价格。`; const d=Math.round(Math.abs(p.r)*100); return `${p.r<0?`比同年份、同里程的预期价格低约 ${d}%`:d===0?"与同年份、同里程的预期价格持平":`比同年份、同里程的预期价格高约 ${d}%`}（${base}），对比基准为日本 ${p.n} 台同款右舵在售车。${c.src==="cornes"?"由 Cornes 销售，附认证二手车保证。":""}`;},
-   brand:"品牌",model:"车型",source:"来源",poa:"价格面议",poaNote:"请向经销商询价",na:"未标注",fromInsp:"（月份取自车检）",flag:"· Cornes 官网标注为左舵，请确认",srcCs:"查看 Carsensor 原始页面 →",all:"全部",cars:"辆",shown:n=>`共 ${n} 辆`,
+   brand:"品牌",model:"车型",source:"来源",poa:"价格面议",poaNote:"请向经销商询价",na:"未标注",fromInsp:"（月份取自车检）",flag:"· Cornes 官网标注为左舵，请确认",srcCs:"查看 Carsensor 原始页面 →",srcGoo:"查看 Goo-net 原始页面 →",all:"全部",cars:"辆",shown:n=>`共 ${n} 辆`,
    sRec:"推荐排序",sNew:"登记日期最新",sOld:"登记日期最早",sLow:"价格从低到高",sHigh:"价格从高到低",sKm:"里程最少",
    preTax:"税前价格 (JPY)",postTax:"含税价格 (含10%消费税, JPY)",totalPay:"支付总额 (含手续费, JPY)",myr:"税前价格 (MYR)",
    km:"里程",reg:"首次登记",ext:"外观颜色",int:"内饰颜色",insp:"车检有效期至",
@@ -367,7 +369,7 @@ const T={
    inspInc:"售出时做车检",src:"查看 Cornes 原始页面 →",curated:"Curated Selezione",
    ev:"纯电动",at8:"8速自动",at7:"7速双离合",
    note:r=>`日本标价均含10%消费税。"税前" = 标价 ÷ 1.1（出口买家通常按此价格支付）。马币按 1 JPY = ${r} MYR（中间价，约数）换算，可在筛选栏中修改汇率。`,
-   foot:"数据来自 cornesmotors.com/usedcar、/usedcar/ferrari 与 carsensor.net（筛选：右舵、2022 年起首次登记；保时捷只收录 911），最近更新于 2026年12月16日。标有“新”的车辆是本次更新新增的。马来西亚只允许登记满 12 个月的二手车进口：登记 6–12 个月的车会标注可进口月份（可先购买、暂存日本）；未满 6 个月的车暂不显示，满 6 个月后自动出现。精选方法：在每个车型系列内按版本、年份与里程拟合税前价格，每个系列选 1–3 台价格低于预期最多的车，低里程、已可进口的车与 Cornes 保证车略有加分。两站重复的 Cornes 车辆按车架号末三位去重，只保留一条；Carsensor 未提供登记月份，以车检月份代替。图片直接从 Cornes 与 Carsensor 的图片服务器加载。价格与库存会变动，请以展厅确认为准。本页为非官方展示，与 Cornes、Carsensor、法拉利、兰博基尼、劳斯莱斯无关联。"}
+   foot:"数据来自 cornesmotors.com/usedcar、/usedcar/ferrari、carsensor.net 与 goo-net.com（筛选：右舵、2022 年起首次登记；保时捷只收录 911），最近更新于 2026年12月16日。标有“新”的车辆是本次更新新增的。马来西亚只允许登记满 12 个月的二手车进口：登记 6–12 个月的车会标注可进口月份（可先购买、暂存日本）；未满 6 个月的车暂不显示，满 6 个月后自动出现。精选方法：在每个车型系列内按版本、年份与里程拟合税前价格，每个系列选 1–3 台价格低于预期最多的车，低里程、已可进口的车与 Cornes 保证车略有加分。多个网站重复刊登的车辆按车架号末三位或年份、里程、价格去重，只保留一条（优先 Cornes，其次 Carsensor，再次 Goo-net）；Carsensor 未提供登记月份，以车检月份代替。图片直接从 Cornes、Carsensor 与 Goo-net 的图片服务器加载。价格与库存会变动，请以展厅确认为准。本页为非官方展示，与 Cornes、Carsensor、Goo-net、法拉利、兰博基尼、劳斯莱斯无关联。"}
 };
 let lang="en", brandF="ALL", modelF="ALL", srcF="ALL", pickF="ALL", eligF="ALL", sortF="rec", RATE=0.0258;
 try{const s=localStorage.getItem("gg_rate"); if(s) RATE=+s;}catch(e){}
@@ -419,7 +421,7 @@ function renderFilters(){
     b.onclick=()=>{eligF=k; renderFilters(); renderGrid();}; er.appendChild(b);
   });
   const sr=$("#srcRow"); sr.querySelectorAll(".pill").forEach(e=>e.remove());
-  [["ALL",t("all")],["cornes","Cornes Motors"],["carsensor","Carsensor"],["NEW","● "+t("newListing")+" · "+CARS.filter(c=>c.isNew).length]].forEach(([k,v])=>{
+  [["ALL",t("all")],["cornes","Cornes Motors"],["carsensor","Carsensor"],["goonet","Goo-net"],["NEW","● "+t("newListing")+" · "+CARS.filter(c=>c.isNew).length]].forEach(([k,v])=>{
     const b=document.createElement("button"); b.className="pill"+(srcF===k?" on":""); b.textContent=v;
     b.onclick=()=>{srcF=k; renderFilters(); renderGrid();}; sr.appendChild(b);
   });
@@ -461,7 +463,7 @@ function openDetail(id,i){
   const c=cur;
   $("#hint").textContent=t("hint");
   $("#info").innerHTML=`
-    <div class="brand">${BRANDS[c.brand]} · ${c.src==="cornes"?"Cornes Motors":"Carsensor"}${c.curated?" · "+t("curated"):""}</div>
+    <div class="brand">${BRANDS[c.brand]} · ${c.src==="cornes"?"Cornes Motors":c.src==="goonet"?"Goo-net":"Carsensor"}${c.curated?" · "+t("curated"):""}</div>
     <h2>${c.model}</h2>
     ${c.pick?`<div class="pickbox"><b>★ ${t("pickBadge").toUpperCase()}</b> · ${c.pick.t.map(x=>t("tag_"+x)).join(" · ")}<br>${t("why")(c)}</div>`:""}
     <div class="pbox">
@@ -483,7 +485,7 @@ function openDetail(id,i){
       <div class="spec" style="grid-column:1/-1"><span>${t("store")}</span><b>${c.store[lang]}</b></div>
     </div>
     <p class="note">${t("note")(RATE)}</p>
-    <a class="src" href="${c.url}" target="_blank" rel="noopener">${c.src==="cornes"?t("src"):t("srcCs")}</a>`;
+    <a class="src" href="${c.url}" target="_blank" rel="noopener">${c.src==="cornes"?t("src"):c.src==="goonet"?t("srcGoo"):t("srcCs")}</a>`;
   $("#strip").innerHTML=c.imgs.map((u,k)=>`<img loading="lazy" src="${u}" data-k="${k}" alt="" onerror="this.remove()">`).join("");
   $("#strip").querySelectorAll("img").forEach(im=>im.onclick=()=>{ show(+im.dataset.k); CAR_STAGE.jump(); });
   const one=c.imgs.length<=1; ["#prev","#next","#strip"].forEach(q=>$(q).style.display=one?"none":"");
