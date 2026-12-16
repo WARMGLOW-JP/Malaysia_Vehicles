@@ -48,6 +48,9 @@ COL = {
 "エンバリーオレンジ／ブラック":"Ember Orange / Black","イエローグリーンゴールド":"Yellow Green Gold","トーキョーシアン":"Tokyo Cyan","シルバーメタリック":"Silver Metallic",
 "スーパーノヴァシルバー":"Supernova Silver","オニキスブラック（フルPPF）":"Onyx Black","フラックスグリーンII":"Flux Green II","サルテグレー":"Sarthe Grey",
 "セラミックグレー":"Ceramic Grey","パパイヤスパーク":"Papaya Spark","ドラゴンレッド":"Dragon Red","ポルトフィーノ":"Portofino",
+"グリジオシルバースト-ン":"Grigio Silverstone","マットシルバー":"Matte Silver","NeroDaytona":"Nero Daytona",
+"ブラックII":"Black II","グリージョ・インコグニト":"Grigio Incognito","ビアンコアルピ":"Bianco Alpi","ブラックM":"Black Metallic","アイスグレーM":"Ice Grey Metallic",
+"GTシルバー":"GT Silver","トルマリングリーン":"Tourmaline Green","ピュアホワイト":"Pure White","アイスホワイト":"Ice White","ブルーノビレ":"Blu Nobile","NeroRibelle":"Nero Ribelle","オリーブグリーンメタリック":"Olive Green Metallic",
 }
 def col(s):
     s=(s or '').strip()
@@ -198,7 +201,7 @@ def model_goo(b, slug, title):
     rest = t[len(m):].strip()
     if b == 'BE' and m == 'コンチネンタル':
         m = 'コンチネンタルGTコンバーチブル' if re.search(r'CONV|CABRIO|GTC', slug) or re.search(r'コンバーチブル|GTC', t[:30]) else 'コンチネンタルGT'
-    if b == 'PO' and ('CABRIO' in slug or 'カブリオレ' in t[:25]): m = '911カブリオレ'
+    if b == 'PO' and re.search(r'カブリオレ|Cabriolet', t[:30], re.I): m = '911カブリオレ'   # Goo-net's 911 slug is not reliable
     if b == 'RR' and 'ブラックバッジ' in t[:30] and not m.startswith('ブラックバッジ'): m = 'ブラックバッジ' + m
     return model_cs({'b': b, 'model': m, 'h1': '_ ' + rest})
 
@@ -207,3 +210,11 @@ def tm_goo(s):
     m = re.search(r'(AT|MT)\s*(\d)\s*速', s)
     if m: return m.group(2) + m.group(1)
     return tm_cs(s)
+
+def goo_shop(s):
+    """Goo-net shop names often repeat a Latin name in katakana: "GAINER ゲイナー", "Rosso Scuderia(ロッソ・スクーデリア)" – keep the Latin part."""
+    s = shop(s)
+    if re.search(r'[A-Za-z]{3}', s):
+        s = re.sub(r'[（(][^）)]*[ァ-ヶ][^）)]*[）)]', '', s)
+        s = re.sub(r'\s+[ァ-ヶー・ ]+$', '', s)
+    return re.sub(r'\s+', ' ', s).strip()

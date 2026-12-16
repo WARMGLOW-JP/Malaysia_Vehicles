@@ -14,7 +14,7 @@
 | 编号 | 需求 |
 |---|---|
 | G-01 | 面向**马来西亚客户**的日本右舵高端二手车展示网站，主要在 **iPad** 上当面演示 |
-| G-02 | 汇总 Cornes Motors 官网与 Carsensor 的在售车源，提供筛选、精选推荐和车辆详情 |
+| G-02 | 汇总 Cornes Motors 官网、Carsensor 与 Goo-net 的在售车源，提供筛选、精选推荐和车辆详情 |
 | G-03 | 静态单页网站：`index.html` 一个文件（数据内嵌），图片直接引用来源网站原图地址 |
 | G-04 | 车源每天自动增量更新，访问来源网站要低频，避免 IP / 设备被封（见 data-update.md） |
 
@@ -24,13 +24,13 @@
 
 | 编号 | 项目 | 规则 |
 |---|---|---|
-| D-01 | 数据来源 | Cornes Motors 官网 `cornesmotors.com/usedcar`（Bentley / Lamborghini / Rolls-Royce）与 `/usedcar/ferrari`；Carsensor `carsensor.net`（全国经销商） |
+| D-01 | 数据来源 | Cornes Motors 官网 `cornesmotors.com/usedcar`（Bentley / Lamborghini / Rolls-Royce）与 `/usedcar/ferrari`；Carsensor `carsensor.net`（全国经销商）；Goo-net `goo-net.com`（全国经销商，2026-12-16 加入） |
 | D-02 | 品牌 | Ferrari、Lamborghini、Rolls-Royce、Porsche、Bentley、Maserati、McLaren（共 7 个） |
 | D-03 | Porsche | **只收录 911**（Carsensor 车系 911 / 911 カブリオレ / 911 ダカール，含 Targa、GT3、Turbo 等） |
-| D-04 | 方向盘 | **仅右舵**（Cornes：`handlePosition = 右`；Carsensor：搜索条件 `ST=R`，并以详情页「ハンドル」再确认） |
-| D-05 | 年份 | 首次登记 **2022 年及以后**（Carsensor：`YMIN=2022`） |
+| D-04 | 方向盘 | **仅右舵**（Cornes：`handlePosition = 右`；Carsensor：搜索条件 `ST=R`，并以详情页「ハンドル」再确认；Goo-net：`handle_position=right`，详情页「ハンドル」再确认，标题含「左ハンドル」排除） |
+| D-05 | 年份 | 首次登记 **2022 年及以后**（Carsensor：`YMIN=2022`；Goo-net：`nen1=2022`） |
 | D-06 | 马来西亚进口规则 | 马来西亚只允许登记满 12 个月的二手车进口；可先在日本购买并暂放等满一年：<br>• 登记 ≥ 12 个月：标「可立即进口」<br>• 登记 6–12 个月：保留，标「需在日本等待」及可进口月份（登记月 + 12 个月）<br>• 登记 < 6 个月：暂不显示<br>按**网页打开当天日期**动态计算，车辆满 6 个月后自动出现 |
-| D-07 | 去重 | Cornes 自家车同时挂在 Carsensor 上时只保留一条，**Cornes 官网数据优先**。匹配：品牌 + 车架号末三位 + 登记年份，且 Carsensor 店铺属于 Cornes 系展厅 |
+| D-07 | 去重 | Cornes 自家车同时挂在 Carsensor 上时只保留一条，**Cornes 官网数据优先**。匹配：品牌 + 车架号末三位 + 登记年份，且 Carsensor 店铺属于 Cornes 系展厅。Goo-net 车：与 Cornes / Carsensor 任一车「同品牌、同年份、里程接近、价格相同」或「品牌 + 车架号末三位 + 年份」相同即视为重复，不加入（优先级 Cornes > Carsensor > Goo-net），记录在 `data/goo_dups.json` |
 | D-08 | 左右舵冲突 | 同一车架号 Carsensor 标右舵、Cornes 官网标左舵时仍收录，详情页提示「请确认」，且不进入精选 |
 | D-09 | 车型识别 | 型号名称含版本（如 911 Carrera 4 GTS Cabriolet、Urus Performante、Huracán Tecnica、Roma Spider）。Carsensor 按车系 + 标题解析（`tools/maps.py`）。Lamborghini 区分 Urus / Urus S / SE / Performante、Huracán EVO / EVO Spyder / Tecnica / STO / Sterrato、Revuelto、Temerario；标题中的轮毂名（如「カレラSAW」）不参与车型判断 |
 | D-10 | 911 车型分组 | 911 Carrera（Carrera / S / 4 / 4S / T）、911 GTS（Carrera GTS / Carrera 4 GTS）、911 GT3（含 Touring、RS）、911 GT2 RS、911 Turbo（含 Turbo S、Turbo Cabriolet）、911 Special（Dakar、S/T、Sport Classic、50 Years）、911 Cabriolet、911 Targa。分组同时用于筛选按钮和估值 |

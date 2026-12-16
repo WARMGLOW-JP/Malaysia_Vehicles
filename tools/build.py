@@ -129,10 +129,10 @@ def goo_rec(l, x):
     b = BMAP[l['b']]
     m, f = model_goo(l['b'], x.get('slug'), l.get('title') or x.get('h1') or '')
     y = int((re.match(r'\d{4}', x.get('year') or '') or [str(l.get('year') or 0)])[0])
-    mi = re.search(r'(\d{4})\D*?年\s*(\d{1,2})月', x.get('insp') or ''); insp = f"{mi.group(1)}/{int(mi.group(2)):02d}" if mi else ''
+    mi = re.search(r'(\d{4})\s*(?:\([^)]*\))?\s*年\s*(\d{1,2})月', z(x.get('insp'))); insp = f"{mi.group(1)}/{int(mi.group(2)):02d}" if mi else ''
     if insp and int(insp[:4]) - y in (2, 3): reg = f"{y}/{insp[5:]}"; rfi = True
     else: reg = str(y); rfi = False
-    p = pref(x.get('addr') or l.get('pref')); sj = z(x.get('shop') or ''); sh = SHOP_EN.get(sj, shop(sj))
+    p = pref(x.get('addr') or l.get('pref')); sj = z(x.get('shop') or ''); sh = SHOP_EN.get(sj) or goo_shop(sj)
     return dict(id=GOO_ID(l), src='goonet', brand=b, model=m, family=f, curated=False, year=y, reg=reg, regFromInsp=rfi, insp=insp,
                 km=goo_km(x.get('km')) or l.get('km') or 0, ext=col(re.sub(r'[（(].*?[）)]', '', x.get('color') or '').strip()) or col(x.get('color')), int='',
                 cc=int(re.sub(r'\D', '', x.get('cc') or '') or 0), tm=tm_goo(x.get('tm')), incl=l.get('body') or 0, total=l.get('total') or 0,
@@ -235,7 +235,7 @@ if goo_list is not None:
             if m: new_dups[gid] = m; goo_dropped += 1; continue
             if not x.get('id'): goo_missing.append(l['id']); continue
             rec = goo_rec(l, x)
-        if rec.get('handle') and rec['handle'] != '右': continue
+        if (rec.get('handle') and rec['handle'] != '右') or re.search(r'左ハンドル|左H', l.get('title') or ''): continue
         key = (rec['brand'], rec.get('vin'), rec['year'])
         if rec.get('vin') and key in vin_keys:
             new_dups[gid] = next(r['id'] for r in base if (r['brand'], r.get('vin'), r['year']) == key); goo_dropped += 1; continue

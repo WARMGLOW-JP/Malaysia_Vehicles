@@ -13,7 +13,7 @@
 
 ## 1. 数据范围（需求）
 
-7 个品牌（Ferrari、Lamborghini、Rolls-Royce、Porsche 911、Bentley、Maserati、McLaren）；仅右舵、2022 年起登记；来源 Cornes Motors 官网与 Carsensor，Cornes 自家车去重（Cornes 优先）；马来西亚进口规则（登记 < 6 个月不显示，6–12 个月标「需在日本等待」）。
+7 个品牌（Ferrari、Lamborghini、Rolls-Royce、Porsche 911、Bentley、Maserati、McLaren）；仅右舵、2022 年起登记；来源 Cornes Motors 官网、Carsensor 与 Goo-net（2026-12-16 加入），多站重复的车只保留一条（Cornes > Carsensor > Goo-net）；马来西亚进口规则（登记 < 6 个月不显示，6–12 个月标「需在日本等待」）。
 → 详见 [docs/requirements.md 第 2 节](docs/requirements.md#2-数据范围)
 
 ## 2. 页面功能（需求）
@@ -34,11 +34,11 @@
 
 ## 5. 数据更新流程
 
-抓取需要在 Claude 桌面应用的内置浏览器（或 Chrome 插件）中执行，云端环境无法直接访问 Cornes / Carsensor。脚本在 `tools/scrape/`，粘贴到对应网站页面的控制台执行。规则背景、质量闸门和处理惯例见 [docs/data-update.md](docs/data-update.md)。
+抓取需要在 Claude 桌面应用的内置浏览器（或 Chrome 插件）中执行，云端环境无法直接访问 Cornes / Carsensor / Goo-net。脚本在 `tools/scrape/`，粘贴到对应网站页面的控制台执行。规则背景、质量闸门和处理惯例见 [docs/data-update.md](docs/data-update.md)。
 
 ### 5.1 原则：每天增量、低频访问
 - 每次请求之间随机间隔 3–7 秒；遇到 HTTP 403 / 429 或验证码页面立即停止，不重试
-- 每天只读**列表页**（Carsensor 约 25–30 页 + Cornes 2 个页面），据此判断新上架 / 已售出 / 调价
+- 每天只读**列表页**（Carsensor 约 25–30 页 + Cornes 2 个页面 + Goo-net 约 14 页），据此判断新上架 / 已售出 / 调价
 - 只对**新上架**的车打开详情页（通常每天 5–20 台）
 - 全量详情刷新（照片、价格校对）只在用户要求时做，约 1 小时
 - 车源状态保存在 `data/cars.json`（每行一台车），是增量比对的基准，每次更新都要提交
@@ -46,14 +46,15 @@
 ### 5.2 每日步骤
 1. **Carsensor**（在任意 carsensor.net 页面）：粘贴 `tools/scrape/carsensor.js`，运行 `await WG.csListAll()`，把 `WG.dumpList()` 保存为 `data/scrape/cs_list.json`
 2. **Cornes**（分别在 `/usedcar` 与 `/usedcar/ferrari`）：粘贴 `tools/scrape/cornes.js`，运行 `await WG.cornesLoadAll()`，把 `WG.cornesDump()` 保存为 `data/scrape/cornes_page_main.json` / `cornes_page_ferrari.json`
-3. `cd tools && python3 build.py todo` → 列出需要抓详情的新车
-4. 浏览器中：Carsensor `await WG.csDetails([...])` → `WG.dumpFull()` 保存为 `data/scrape/cs_detail.json`；Cornes `await WG.cornesGallery([...])` → `WG.dumpGal()` 保存为 `data/scrape/cornes_gal.json`
-5. `python3 build.py && python3 picks.py && python3 emit.py YYYY-MM-DD`（马来西亚当天日期）
-   - `build.py`：合并、翻译、去重、记录首次出现日期 `first` 并标记 NEW（近 2 天）、删除已售、重算 911 车型分组 → `data/cars.json`、`data/data.json`；日期默认取马来西亚时间，可用环境变量 `WG_DATE=YYYY-MM-DD` 指定
+3. **Goo-net**（在任意 goo-net.com 页面）：粘贴 `tools/scrape/goonet.js`，运行 `WG.fastTimers(); await WG.gooListAll()`（7 个品牌约 14 页，每页 50 台，POST 筛选：右舵、2022 年起、Porsche 只要 911），再运行 `d = await WG.gooDiff()`：与线上 `data/cars.json` 比对，跳过与 Cornes/Carsensor 车辆同品牌同年份、里程接近且价格相同的车，以及 `data/goo_dups.json` 里已判定重复的车。把 `WG.gooDiffTsv(d)` 保存为 `data/scrape/goo_diff.txt`（S=已下架、P=调价、F=候选新车），然后 `await WG.gooDetails(WG.gooNeed)` 只抓候选新车详情，`WG.dumpGooDetailTsv(WG.gooNeed)` 保存为 `data/scrape/goo_detail.txt`；最后 `cd tools && python3 goo_in.py` 生成 `goo_list.json` / `goo_detail.json`
+4. `cd tools && python3 build.py todo` → 列出需要抓详情的新车
+5. 浏览器中：Carsensor `await WG.csDetails([...])` → `WG.dumpFull()` 保存为 `data/scrape/cs_detail.json`；Cornes `await WG.cornesGallery([...])` → `WG.dumpGal()` 保存为 `data/scrape/cornes_gal.json`
+6. `python3 build.py && python3 picks.py && python3 emit.py YYYY-MM-DD`（马来西亚当天日期）
+   - `build.py`：合并、翻译、去重（Goo-net 候选车再按车架号末三位与 Cornes/Carsensor 比对，重复的记入 `data/goo_dups.json`，不显示）、记录首次出现日期 `first` 并标记 NEW（近 2 天）、删除已售、重算 911 车型分组 → `data/cars.json`、`data/data.json`；日期默认取马来西亚时间，可用环境变量 `WG_DATE=YYYY-MM-DD` 指定
    - `picks.py`：计算精选和推荐排序分数 → `data/picks.json`、`data/rec.json`
    - `emit.py`：写入 `index.html` 的 `PICKS` / `DATA` 两行，并更新页脚和本文件的「最近更新」日期
    - 检查：总数比上次减少超过 15%，或输出 `WARNING`（缺详情），说明抓取不完整，不要推送
-6. 在第 7 节追加一行更新记录，提交并推送到 `main`（`data/scrape/` 不提交），GitHub Pages 约 1–2 分钟后生效
+7. 在第 7 节追加一行更新记录，提交并推送到 `main`（`data/scrape/` 不提交），GitHub Pages 约 1–2 分钟后生效
 
 省流技巧：
 - Cornes 两个页面的右舵车（`sfid` + 价格）与 `data/cars.json` 完全一致时，可以不写 `cornes_page_*.json`，`build.py` 会沿用上一版 Cornes 数据
@@ -74,10 +75,13 @@ docs/                  需求文档（需求说明、精选与排序方法、运
 data/
   cars.json            当前车源状态（增量比对基准，每行一台）
   data.json, picks.json 中间结果
+  goo_dups.json        Goo-net 车 → 与之重复的 Cornes/Carsensor 车（每次更新都要提交）
   scrape/              每次抓取的原始数据（不提交）
 tools/
   scrape/carsensor.js  Carsensor 抓取脚本（列表页 / 详情页）
   scrape/cornes.js     Cornes 抓取脚本（列表 / 全部照片）
+  scrape/goonet.js     Goo-net 抓取脚本（列表 / 与 cars.json 比对 / 详情页）
+  goo_in.py            把浏览器导出的 Goo-net 比对结果与详情转成 build.py 的输入
   build.py             增量合并、翻译、去重、标记新车源、删除已售；`build.py todo` 列出待抓详情
   maps.py              车型/版本解析、颜色与地名翻译
   shops.py             经销商名称英文对照
@@ -134,3 +138,4 @@ tools/
 | 2026-12-15 | 每日增量更新（第二次）：722 台（新增 3、售出 2、调价 4）；Cornes 两个页面无变化（未写 cornes_page）；Carsensor 新增 Ghibli GT Hybrid（名古屋 Inter，2022）、911 Carrera GTS（浜田山，2025）、911 Dakar（浜田山，2023）；售出 12Cilindri（广岛）、911 Carrera GTS（爱知）；调价 4 台（911 Carrera GTS −80 万 / −50 万、Continental GT Speed −45 万、911 Turbo −5 万）；Ghibli GT Hybrid 详情页缺地区，按店名手工补为爱知；48 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-15 | 每日增量更新（第三次）：717 台（新增 2、售出 7、调价 5）；Cornes Ferrari 页下架 812 GTS（名古屋，2023），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 911 Carrera T（G SQUARE 大阪，2024，7MT）、911 Carrera GTS（TAX 南堺，2025）；售出 Roma、Flying Spur Mulliner、McLaren Artura 及 3 台 911（GT3 Touring / Dakar / Carrera T）；调价 5 台（Urus Performante −200 万、911 Carrera GTS −100 万 / −60 万、Carrera 4 GTS −40 万；横滨青叶 911 Carrera GTS 上次 −80 万后又调回原价 +80 万）；`shops.py` 新增店名「ＴＡＸ南堺店」→ TAX Minami-Sakai；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-16 | 每日增量更新：714 台（新增 2、售出 5、调价 0）；Cornes Ferrari 页下架 Roma Spider（芝，2025），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 Grecale GT（Yanase 横浜，2025）、Levante Modena（Maserati 目黒，2024，12-15 下架后同编号重新上架）；售出 Roma Spider（Auto Cavallino 兵库）及 3 台 911（Carrera T / GT3 / Carrera）；无调价；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
+| 2026-12-16 | 每日增量更新（第二次）+ **新增来源 Goo-net**：758 台（新增 48、售出 4、调价 2）；Goo-net 列表 471 台（7 个品牌约 14 页），其中 395 台与 Cornes/Carsensor 同车（同品牌同年份、里程接近、价格相同）直接跳过，其余 76 台抓详情后再按车架号末三位比对：30 台重复（记入 `data/goo_dups.json`）、1 台标题注明左舵排除，新增 45 台 Goo-net 独有车源（Ferrari 9、Lamborghini 3、Rolls-Royce 2、Bentley 2、Maserati 9、McLaren 5、911 15），首次加入均标 NEW；Cornes Ferrari 页下架 Portofino M（芝，2023）、Purosangue（芝，2024），/usedcar 页无变化（状态手工同步）；Carsensor 新增 Grecale GT（G Class 横浜，2023）、Ghibli Modena（81GALLERY 堺，2022）、911 Carrera GTS（Porsche Centre 中大阪，2025）；售出 Grecale GT（札幌）、911 Carrera（横浜青叶）；调价 2 台（911 Carrera −9 万、Grecale GT −10 万），另 3 台改为价格面议（保留原价）；`maps.py` / `shops.py` 补充 Goo-net 颜色与店名翻译 |
