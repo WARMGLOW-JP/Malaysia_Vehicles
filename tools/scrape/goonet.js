@@ -46,13 +46,13 @@ window.WG = window.WG || {};
     const a = c.querySelector('a.search-card__title-link[href*="/usedcar/spread/goo/"]'); if (!a) return null;
     const href = a.getAttribute('href').replace(/^https?:\/\/[^/]+/, '').split('#')[0];
     const m = href.match(/\/(\d{10,})\.html/); if (!m) return null;
-    const t = c.innerText.replace(/\s+/g, ' ');
+    const t = c.textContent.replace(/\s+/g, ' ');
     const body = man((t.match(/車両本体価格[^0-9応]*([\d.,]+万円)/) || [])[1]);
     const total = man((t.match(/支払総額[^0-9応]*([\d.,]+万円)/) || [])[1]);
     const year = +((t.match(/年式\s*(\d{4})/) || [])[1] || 0);
     const kmS = (t.match(/走行距離\s*([\d.,]+万?km)/) || [])[1] || '';
     const km = /万/.test(kmS) ? Math.round(parseFloat(kmS) * 10000) : +kmS.replace(/\D/g, '') || 0;
-    const addr = ((c.querySelector('.search-card__dealer-address') || {}).innerText || '').replace(/^住所：/, '');
+    const addr = ((c.querySelector('.search-card__dealer-address') || {}).textContent || '').replace(/\s+/g, '').replace(/^.*?住所[：:]/, '');
     return { id: m[1], b, href, body, total, year, km, title: zen(a.textContent).slice(0, 90), pref: (addr.match(/^(.+?[都道府県])/) || [])[1] || '' };
   }).filter(Boolean);
 
@@ -119,6 +119,41 @@ window.WG = window.WG || {};
   };
 
   WG.dumpGooList = () => JSON.stringify(WG.goo);
+
+  // ---- daily diff: only what changed since the last run goes back to the container ----
+  // prev list is kept in localStorage (WG_goo_prev: {id: [body, total]}). Fresh rows carry a title only when they
+  // don't already match a Cornes/Carsensor car in data/cars.json (those need a detail page + model name).
+  const BM = { FE: 'FERRARI', LG: 'LAMBO', RR: 'ROLLSROYCE', PO: 'PORSCHE', BE: 'BENTLEY', MS: 'MASERATI', ML: 'MCLAREN' };
+  WG.gooMatch = (l, cands) => {
+    const b = BM[l.b], near = (a, c, t) => a && c && Math.abs(a - c) <= t;
+    for (const r of cands) {
+      if (r.brand !== b || r.year !== l.year) continue;
+      if (near(r.km, l.km, Math.max(1500, Math.floor((l.km || 0) / 10))) && ((l.body && r.incl === l.body) || (l.total && r.total === l.total))) return r.id;
+      if (l.body && r.incl === l.body && r.total === l.total) return r.id;
+    }
+    return null;
+  };
+  WG.gooDiff = async (branch = 'main') => {
+    const cars = await fetch(`https://raw.githubusercontent.com/WARMGLOW-JP/Malaysia_Vehicles/${branch}/data/cars.json?t=${Date.now()}`).then(r => r.json());
+    const base = cars.filter(c => c.src !== 'goonet');
+    const prev = JSON.parse(localStorage.getItem('WG_goo_prev') || 'null');
+    const cur = Object.fromEntries(WG.goo.map(x => [x.id, x]));
+    const fresh = [], price = [], sold = prev ? Object.keys(prev).filter(i => !cur[i]) : null;
+    for (const x of WG.goo) {
+      if (prev && prev[x.id]) { if (prev[x.id][0] !== x.body || prev[x.id][1] !== x.total) price.push([x.id, x.body / 1e4, x.total / 1e4].join('\t')); continue; }
+      const m = WG.gooMatch(x, base);
+      fresh.push([x.id, x.b, x.href.split('/')[4], x.body / 1e4, x.total / 1e4, x.year, x.km, m ? '' : x.title.slice(0, 40)].join('\t'));
+    }
+    WG.gooNeed = WG.goo.filter(x => !(prev && prev[x.id]) && !WG.gooMatch(x, base)).map(x => x.id);
+    return { full: !prev, n: WG.goo.length, sold, price, fresh, need: WG.gooNeed.length };
+  };
+  WG.gooCommit = () => localStorage.setItem('WG_goo_prev', JSON.stringify(Object.fromEntries(WG.goo.map(x => [x.id, [x.body, x.total]]))));
+  // compact detail lines: id, slug, year, insp, km, color, handle, vin, tm, cc, shop, addr, imgs (dir:f1,f2;dir:f3)
+  WG.dumpGooDetailTsv = (ids) => ids.filter(i => WG.gdet[i]).map(i => {
+    const d = WG.gdet[i]; if (d.gone) return i + '\tGONE';
+    const g = []; for (const u of d.imgs || []) { const m = u.match(/goo-net\.com\/(.+)\/J\/([^/]+)\.jpg$/); if (!m) continue; if (g.length && g[g.length - 1][0] === m[1]) g[g.length - 1][1].push(m[2]); else g.push([m[1], [m[2]]]); }
+    return [i, d.slug, d.year, d.insp.replace(/\s*納期.*$/, ''), d.km, d.color, d.handle, d.vin, d.tm, d.cc, d.shop, d.addr, g.map(x => x[0] + ':' + x[1].join(',')).join(';')].map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t');
+  }).join('\n');
   // photo URLs share long prefixes: store them once per car (→ data/scrape/goo_detail.json)
   WG.dumpGooDetail = (ids = Object.keys(WG.gdet || {})) => JSON.stringify(Object.fromEntries(ids.filter(i => WG.gdet[i]).map(i => [i, WG.gdet[i]])));
 })(window.WG);

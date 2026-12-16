@@ -11,6 +11,14 @@ def enc(imgs):
     if imgs[0].startswith(CN_IMG):
         folder = imgs[0][len(CN_IMG):].split('/')[0]
         return 'c|' + folder + '|' + ','.join(u.split('/')[-1] for u in imgs if u.startswith(CN_IMG + folder + '/'))
+    if imgs[0].startswith('https://picture1.goo-net.com/'):       # g|dir:f1,f2;dir:f3  (dir without /J, file without .jpg)
+        groups = []
+        for u in imgs:
+            m = re.match(r'https://picture1\.goo-net\.com/(.+)/J/([^/]+)\.jpg$', u)
+            if not m: continue
+            if groups and groups[-1][0] == m.group(1): groups[-1][1].append(m.group(2))
+            else: groups.append((m.group(1), [m.group(2)]))
+        return 'g|' + ';'.join(d + ':' + ','.join(fs) for d, fs in groups)
     main = ''; ml = []; folder = ''
     for u in imgs:
         m = re.match(r'https://ccsrpcma\.carsensor\.net/CSphoto/bkkn/(.+)/([^/]+)$', u)
@@ -19,7 +27,7 @@ def enc(imgs):
         if m: folder = m.group(1); ml.append(m.group(2))
     return 's|' + folder + '|' + main + '|' + ','.join(ml)
 
-rows = [[r['id'], 'k' if r['src'] == 'cornes' else 's', r['brand'], r['model'], r['family'], r['reg'], 1 if r['regFromInsp'] else 0, r['insp'], r['km'], r['ext'], r['int'],
+rows = [[r['id'], {'cornes': 'k', 'goonet': 'g'}.get(r['src'], 's'), r['brand'], r['model'], r['family'], r['reg'], 1 if r['regFromInsp'] else 0, r['insp'], r['km'], r['ext'], r['int'],
          r['cc'], r['tm'], r['incl'], r['total'], r['store']['en'], r['store']['zh'], enc(r['imgs']), 1 if r['flag'] else 0, 1 if r['isNew'] else 0, 1 if r['curated'] else 0, rec.get(r['id'], 0)] for r in d]
 
 html = open(INDEX, encoding='utf-8').read()

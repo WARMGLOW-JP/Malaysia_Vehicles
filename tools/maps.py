@@ -189,3 +189,21 @@ def tm_cs(s):
     if m: return m.group(1)+'AT'
     if re.search(r'^\d?MT$|フロア\d?MT$|^\d速MT',s): return 'MT'
     return 'AT'
+
+# ---------- Goo-net ----------
+def model_goo(b, slug, title):
+    """Goo-net list title starts with the model name in the same Japanese spelling as Carsensor (except a few, fixed here)."""
+    t = z(title); slug = (slug or '').upper()
+    m = t.split(' ')[0] if t else ''
+    rest = t[len(m):].strip()
+    if b == 'BE' and m == 'コンチネンタル':
+        m = 'コンチネンタルGTコンバーチブル' if re.search(r'CONV|CABRIO|GTC', slug) or re.search(r'コンバーチブル|GTC', t[:30]) else 'コンチネンタルGT'
+    if b == 'PO' and ('CABRIO' in slug or 'カブリオレ' in t[:25]): m = '911カブリオレ'
+    if b == 'RR' and 'ブラックバッジ' in t[:30] and not m.startswith('ブラックバッジ'): m = 'ブラックバッジ' + m
+    return model_cs({'b': b, 'model': m, 'h1': '_ ' + rest})
+
+def tm_goo(s):
+    s = z(s)
+    m = re.search(r'(AT|MT)\s*(\d)\s*速', s)
+    if m: return m.group(2) + m.group(1)
+    return tm_cs(s)

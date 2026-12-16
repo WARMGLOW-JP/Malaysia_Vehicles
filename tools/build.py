@@ -40,6 +40,10 @@ for _txt in sorted(glob.glob(os.path.join(SCRAPE, 'cs_detail*.txt'))):   # WG.du
                        'r': '' if r == '-' else r, 'v': None if v == '-' else v, 'h': {'R': '右', 'L': '左'}.get(h),
                        'p': round(float(body) * 10000), 't': round(float(total) * 10000)}
 cornes_in = [load(p) for p in sorted(glob.glob(os.path.join(SCRAPE, 'cornes_page_*.json')))] or None
+goo_list = load(os.path.join(SCRAPE, 'goo_list.json'))            # [{id,b,href,body,total,year,km,title,pref}] – Goo-net list pages
+goo_det = load(os.path.join(SCRAPE, 'goo_detail.json'), {})       # {id: detail record} – Goo-net detail pages (new cars only)
+GOO_DUPS = os.path.join(DATA, 'goo_dups.json')                    # {goo id: id of the Cornes/Carsensor car it duplicates} – kept between runs
+goo_dups = load(GOO_DUPS, {})
 cornes_gal = load(os.path.join(SCRAPE, 'cornes_gal.json'), {})
 for _g in glob.glob(os.path.join(SCRAPE, 'gal_*.txt')):                 # WG.dumpGalLines() output
     for line in open(_g, encoding='utf-8'):
@@ -114,6 +118,39 @@ CORNES_SHOP_EN = re.compile(r'Cornes|Lamborghini Shiba|Rolls-Royce Motor Cars (T
 def is_cornes_shop(r):
     return bool(CORNES_SHOP_JP.search(r['shopjp'])) if r.get('shopjp') else bool(CORNES_SHOP_EN.search(r['store']['en']))
 
+# ---------------------------------------------------------------- Goo-net
+GOO_ID = lambda l: 'G' + l['href'].split('/')[-2] + '-' + l['id']      # car id = G<dir>-<goo id> (dir is needed for the URL)
+GOO_URL = 'https://www.goo-net.com'
+def goo_km(s):
+    s = z(s or '').replace(',', '')
+    m = re.search(r'([\d.]+)\s*万', s)
+    return int(round(float(m.group(1)) * 10000)) if m else int(re.sub(r'\D', '', s.split('km')[0]) or 0)
+def goo_rec(l, x):
+    b = BMAP[l['b']]
+    m, f = model_goo(l['b'], x.get('slug'), l.get('title') or x.get('h1') or '')
+    y = int((re.match(r'\d{4}', x.get('year') or '') or [str(l.get('year') or 0)])[0])
+    mi = re.search(r'(\d{4})\D*?年\s*(\d{1,2})月', x.get('insp') or ''); insp = f"{mi.group(1)}/{int(mi.group(2)):02d}" if mi else ''
+    if insp and int(insp[:4]) - y in (2, 3): reg = f"{y}/{insp[5:]}"; rfi = True
+    else: reg = str(y); rfi = False
+    p = pref(x.get('addr') or l.get('pref')); sj = z(x.get('shop') or ''); sh = SHOP_EN.get(sj, shop(sj))
+    return dict(id=GOO_ID(l), src='goonet', brand=b, model=m, family=f, curated=False, year=y, reg=reg, regFromInsp=rfi, insp=insp,
+                km=goo_km(x.get('km')) or l.get('km') or 0, ext=col(re.sub(r'[（(].*?[）)]', '', x.get('color') or '').strip()) or col(x.get('color')), int='',
+                cc=int(re.sub(r'\D', '', x.get('cc') or '') or 0), tm=tm_goo(x.get('tm')), incl=l.get('body') or 0, total=l.get('total') or 0,
+                store={'en': f"{sh} · {p}", 'zh': f"{sh} · {p}"}, imgs=x.get('imgs') or [], url=GOO_URL + l['href'], flag=False,
+                vin=x.get('vin') or None, shopjp=sj, handle=x.get('handle') or None)
+def near(a, b, tol):
+    return a and b and abs(a - b) <= tol
+def goo_list_match(l, cands):
+    """Same car already listed elsewhere? brand + year + mileage within 1,500 km + same body or total price."""
+    b = BMAP[l['b']]
+    for r in cands:
+        if r['brand'] != b or r['year'] != l.get('year'): continue
+        if not near(r['km'], l.get('km'), max(1500, (l.get('km') or 0) // 10)): continue
+        if (l.get('body') and r['incl'] == l['body']) or (l.get('total') and r['total'] == l['total']): return r['id']
+    for r in cands:                            # same brand + year + identical body AND total price (mileage typed differently)
+        if r['brand'] == b and r['year'] == l.get('year') and l.get('body') and r['incl'] == l['body'] and r['total'] == l.get('total'): return r['id']
+    return None
+
 # ---------------------------------------------------------------- todo
 if len(sys.argv) > 1 and sys.argv[1] == 'todo':
     need_cs = [r['id'] for r in (cs_list or []) if r['id'] not in prev and not (cs_det.get(r['id']) or {}).get('b')]
@@ -121,7 +158,16 @@ if len(sys.argv) > 1 and sys.argv[1] == 'todo':
     for page in cornes_in or []:
         for c in page['sel']:
             if c['sfid'] not in prev and c['sfid'] not in cornes_gal: need_gal.setdefault(page.get('page', '?'), []).append(c['sfid'])
-    print(json.dumps({'carsensor_detail': need_cs, 'cornes_gallery': need_gal}, ensure_ascii=False))
+    need_goo = []
+    if goo_list:
+        live = [c for c in state if c['src'] != 'goonet']
+        live_ids = {c['id'] for c in live}
+        for l in goo_list:
+            gid = GOO_ID(l)
+            if gid in prev or goo_det.get(l['id']) or goo_dups.get(gid) in live_ids: continue
+            if goo_list_match(l, live): continue
+            need_goo.append(l['id'])
+    print(json.dumps({'carsensor_detail': need_cs, 'cornes_gallery': need_gal, 'goonet_detail': need_goo}, ensure_ascii=False))
     sys.exit()
 
 # ---------------------------------------------------------------- build
@@ -170,6 +216,34 @@ for id_ in ids:
     if cornes_lhd is not None and rec.get('vin'): rec['flag'] = is_cornes_shop(rec) and key in cornes_lhd
     out.append(rec)
 
+# Goo-net – added last: a car that Cornes or Carsensor already lists is skipped (Cornes > Carsensor > Goo-net)
+goo_missing = []; goo_dropped = 0; goo_gone = 0
+if goo_list is not None:
+    base = list(out); base_ids = {r['id'] for r in base}
+    vin_keys = {(r['brand'], r.get('vin'), r['year']) for r in base if r.get('vin')}
+    new_dups = {}
+    for l in goo_list:
+        gid = GOO_ID(l)
+        if goo_dups.get(gid) in base_ids and gid not in prev: new_dups[gid] = goo_dups[gid]; goo_dropped += 1; continue
+        x = goo_det.get(l['id']) or {}
+        if x.get('gone'): goo_gone += 1; continue
+        if gid in prev:
+            rec = dict(prev[gid])
+            if l.get('body') or l.get('total'): rec['incl'] = l['body']; rec['total'] = l['total']
+        else:
+            m = goo_list_match(l, base)
+            if m: new_dups[gid] = m; goo_dropped += 1; continue
+            if not x.get('id'): goo_missing.append(l['id']); continue
+            rec = goo_rec(l, x)
+        if rec.get('handle') and rec['handle'] != '右': continue
+        key = (rec['brand'], rec.get('vin'), rec['year'])
+        if rec.get('vin') and key in vin_keys:
+            new_dups[gid] = next(r['id'] for r in base if (r['brand'], r.get('vin'), r['year']) == key); goo_dropped += 1; continue
+        out.append(rec)
+    save(GOO_DUPS, new_dups)
+else:
+    out += [c for c in state if c['src'] == 'goonet']
+
 for r in out:                                 # 911 groups may change over time – recompute for every car
     if r['brand'] == 'PORSCHE': r['family'] = po_family(r['model'])
 # first = date the car was first seen (Malaysia date of the update). NEW = first seen today or yesterday.
@@ -184,6 +258,11 @@ now = {r['id'] for r in out}
 print('total', len(out), '| new', sum(r['id'] not in prev for r in out), '| NEW badge', sum(r['isNew'] for r in out), '| removed (sold)', len(set(prev) - now),
       '| dup dropped', dropped, '| 404', gone, '| flagged', sum(r['flag'] for r in out))
 if missing: print('WARNING', len(missing), 'Carsensor cars have no detail yet – run `python3 build.py todo`:', missing[:10])
+if goo_list is not None: print('goo-net: listed', len(goo_list), '| kept', sum(r['src'] == 'goonet' for r in out), '| duplicates of Cornes/Carsensor', goo_dropped, '| 404', goo_gone)
+if goo_missing: print('WARNING', len(goo_missing), 'Goo-net cars have no detail yet – run `python3 build.py todo`:', goo_missing[:10])
+print('by source', Counter(r['src'] for r in out))
+jp = sorted({r['model'] for r in out if re.search(r'[ぁ-んァ-ヶ一-龥]', r['model'])})
+if jp: print('WARNING untranslated models', jp)
 print(Counter(r['brand'] for r in out))
 n = [len(r['imgs']) for r in out]; print('photos per car: min', min(n), 'median', sorted(n)[len(n) // 2], 'max', max(n))
 print('no family', [r['model'] for r in out if not r['family']][:20])
