@@ -120,10 +120,12 @@ window.WG = window.WG || {};
 
   WG.dumpGooList = () => JSON.stringify(WG.goo);
 
-  // ---- daily diff: only what changed since the last run goes back to the container ----
-  // prev list is kept in localStorage (WG_goo_prev: {id: [body, total]}). Fresh rows carry a title only when they
-  // don't already match a Cornes/Carsensor car in data/cars.json (those need a detail page + model name).
+  // ---- daily diff against data/cars.json (the published state) – only changes go back to the container ----
+  // Goo-net rows that match a Cornes/Carsensor car (same brand+year, close mileage, same price) or that data/goo_dups.json
+  // already maps to one are skipped. Returns: sold = Goo cars on the site that are no longer listed, price = [gid, body, total]
+  // (万円) of Goo cars on the site whose price changed, fresh = candidate rows (need a detail page): gid, b, body, total, year, km, title.
   const BM = { FE: 'FERRARI', LG: 'LAMBO', RR: 'ROLLSROYCE', PO: 'PORSCHE', BE: 'BENTLEY', MS: 'MASERATI', ML: 'MCLAREN' };
+  WG.gid = x => 'G' + x.href.split('/')[4] + '-' + x.id;
   WG.gooMatch = (l, cands) => {
     const b = BM[l.b], near = (a, c, t) => a && c && Math.abs(a - c) <= t;
     for (const r of cands) {
@@ -134,25 +136,26 @@ window.WG = window.WG || {};
     return null;
   };
   WG.gooDiff = async (branch = 'main') => {
-    const cars = await fetch(`https://raw.githubusercontent.com/WARMGLOW-JP/Malaysia_Vehicles/${branch}/data/cars.json?t=${Date.now()}`).then(r => r.json());
-    const base = cars.filter(c => c.src !== 'goonet');
-    const prev = JSON.parse(localStorage.getItem('WG_goo_prev') || 'null');
-    const cur = Object.fromEntries(WG.goo.map(x => [x.id, x]));
-    const fresh = [], price = [], sold = prev ? Object.keys(prev).filter(i => !cur[i]) : null;
+    const raw = f => fetch(`https://raw.githubusercontent.com/WARMGLOW-JP/Malaysia_Vehicles/${branch}/data/${f}?t=${Date.now()}`).then(r => r.ok ? r.json() : {});
+    const cars = await raw('cars.json'), dups = await raw('goo_dups.json');
+    const base = cars.filter(c => c.src !== 'goonet'), ids = new Set(base.map(c => c.id));
+    const mine = Object.fromEntries(cars.filter(c => c.src === 'goonet').map(c => [c.id, c]));
+    const fresh = [], price = [], seen = new Set(); WG.gooNeed = [];
     for (const x of WG.goo) {
-      if (prev && prev[x.id]) { if (prev[x.id][0] !== x.body || prev[x.id][1] !== x.total) price.push([x.id, x.body / 1e4, x.total / 1e4].join('\t')); continue; }
-      const m = WG.gooMatch(x, base);
-      fresh.push([x.id, x.b, x.href.split('/')[4], x.body / 1e4, x.total / 1e4, x.year, x.km, m ? '' : x.title.slice(0, 40)].join('\t'));
+      const g = WG.gid(x);
+      if (ids.has(dups[g]) || WG.gooMatch(x, base)) continue;
+      seen.add(g);
+      if (mine[g]) { if (mine[g].incl !== x.body || mine[g].total !== x.total) price.push([g, x.body / 1e4, x.total / 1e4].join('\t')); continue; }
+      fresh.push([g, x.b, x.body / 1e4, x.total / 1e4, x.year, x.km, x.title.slice(0, 40)].join('\t')); WG.gooNeed.push(x.id);
     }
-    WG.gooNeed = WG.goo.filter(x => !(prev && prev[x.id]) && !WG.gooMatch(x, base)).map(x => x.id);
-    return { full: !prev, n: WG.goo.length, sold, price, fresh, need: WG.gooNeed.length };
+    return { n: WG.goo.length, sold: Object.keys(mine).filter(g => !seen.has(g)), price, fresh, need: WG.gooNeed.length };
   };
-  WG.gooCommit = () => localStorage.setItem('WG_goo_prev', JSON.stringify(Object.fromEntries(WG.goo.map(x => [x.id, [x.body, x.total]]))));
+  WG.gooDiffTsv = d => [...d.sold.map(g => 'S\t' + g), ...d.price.map(r => 'P\t' + r), ...d.fresh.map(r => 'F\t' + r)].join('\n');
   // compact detail lines: id, slug, year, insp, km, color, handle, vin, tm, cc, shop, addr, imgs (dir:f1,f2;dir:f3)
   WG.dumpGooDetailTsv = (ids) => ids.filter(i => WG.gdet[i]).map(i => {
     const d = WG.gdet[i]; if (d.gone) return i + '\tGONE';
     const g = []; for (const u of d.imgs || []) { const m = u.match(/goo-net\.com\/(.+)\/J\/([^/]+)\.jpg$/); if (!m) continue; if (g.length && g[g.length - 1][0] === m[1]) g[g.length - 1][1].push(m[2]); else g.push([m[1], [m[2]]]); }
-    return [i, d.slug, d.year, d.insp.replace(/\s*納期.*$/, ''), d.km, d.color, d.handle, d.vin, d.tm, d.cc, d.shop, d.addr, g.map(x => x[0] + ':' + x[1].join(',')).join(';')].map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t');
+    return [WG.gid(d), d.slug, d.year, d.insp.replace(/\s*納期.*$/, ''), d.km, d.color, d.handle, d.vin, d.tm, d.cc, d.shop, d.addr, g.map(x => x[0] + ':' + x[1].join(',')).join(';')].map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t');
   }).join('\n');
   // photo URLs share long prefixes: store them once per car (→ data/scrape/goo_detail.json)
   WG.dumpGooDetail = (ids = Object.keys(WG.gdet || {})) => JSON.stringify(Object.fromEntries(ids.filter(i => WG.gdet[i]).map(i => [i, WG.gdet[i]])));

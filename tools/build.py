@@ -221,7 +221,7 @@ goo_missing = []; goo_dropped = 0; goo_gone = 0
 if goo_list is not None:
     base = list(out); base_ids = {r['id'] for r in base}
     vin_keys = {(r['brand'], r.get('vin'), r['year']) for r in base if r.get('vin')}
-    new_dups = {}
+    new_dups = {k: v for k, v in goo_dups.items() if v in base_ids}      # the browser skips these ids; a dup comes back once its twin is gone
     for l in goo_list:
         gid = GOO_ID(l)
         if goo_dups.get(gid) in base_ids and gid not in prev: new_dups[gid] = goo_dups[gid]; goo_dropped += 1; continue
