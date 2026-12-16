@@ -5,7 +5,7 @@
 - 线上地址：https://doogod.github.io/warmglowvehicle/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
-- 最近一次数据更新：2026-12-15
+- 最近一次数据更新：2026-12-16
 
 ---
 
@@ -133,3 +133,4 @@ tools/
 | 2026-12-15 | 每日增量更新：721 台（新增 12、售出 15、调价 14）；Cornes /usedcar 新增 Continental GT Speed（东京，2026 年 6 月登记，Snow Quartz），下架 Continental GT Azure V8（东京，2023）、Continental GT V8 Cornes 60th Edition（东京，2025）；Ferrari 页新增 296 GTS（大阪，2025，Rosso Corsa）；两页其余无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 Urus SE（兰博基尼广岛，2025）、Maserati 3 台（Grecale Modena / Grecale GT / Ghibli GT Hybrid）、McLaren GT 及 5 台 911（Carrera GTS ×2 / Carrera T ×2 / Carrera Cabriolet）；售出 Cullinan、Flying Spur Speed、Maserati 3 台（Levante Modena ×2 / Levante Modena S）、McLaren GT ×2 及 6 台 911（Targa 4 GTS / Carrera S ×2 / Carrera T ×2 / Carrera 4 GTS）；Carsensor 调价 14 台（Flying Spur Azure −100 万、911 GT3 Touring −68 万、Bentayga Mulliner −53.6 万、911 Carrera GTS −52 万 / −20 万 ×2、Targa 4 GTS −40 万、Levante GT Hybrid −20 万、911 Carrera 4 GTS +50 万等）；`shops.py` 新增店名「ライトタイマー」→ Light Timer；Urus SE 详情页缺地区，手工补为广岛；44 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-15 | 每日增量更新（第二次）：722 台（新增 3、售出 2、调价 4）；Cornes 两个页面无变化（未写 cornes_page）；Carsensor 新增 Ghibli GT Hybrid（名古屋 Inter，2022）、911 Carrera GTS（浜田山，2025）、911 Dakar（浜田山，2023）；售出 12Cilindri（广岛）、911 Carrera GTS（爱知）；调价 4 台（911 Carrera GTS −80 万 / −50 万、Continental GT Speed −45 万、911 Turbo −5 万）；Ghibli GT Hybrid 详情页缺地区，按店名手工补为爱知；48 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-15 | 每日增量更新（第三次）：717 台（新增 2、售出 7、调价 5）；Cornes Ferrari 页下架 812 GTS（名古屋，2023），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 911 Carrera T（G SQUARE 大阪，2024，7MT）、911 Carrera GTS（TAX 南堺，2025）；售出 Roma、Flying Spur Mulliner、McLaren Artura 及 3 台 911（GT3 Touring / Dakar / Carrera T）；调价 5 台（Urus Performante −200 万、911 Carrera GTS −100 万 / −60 万、Carrera 4 GTS −40 万；横滨青叶 911 Carrera GTS 上次 −80 万后又调回原价 +80 万）；`shops.py` 新增店名「ＴＡＸ南堺店」→ TAX Minami-Sakai；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
+| 2026-12-16 | 每日增量更新：714 台（新增 2、售出 5、调价 0）；Cornes Ferrari 页下架 Roma Spider（芝，2025），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 Grecale GT（Yanase 横浜，2025）、Levante Modena（Maserati 目黒，2024，12-15 下架后同编号重新上架）；售出 Roma Spider（Auto Cavallino 兵库）及 3 台 911（Carrera T / GT3 / Carrera）；无调价；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
