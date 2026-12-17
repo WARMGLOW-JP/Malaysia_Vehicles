@@ -61,8 +61,8 @@ STORE = {"ランボルギーニ芝 ショールーム": ("Lamborghini Shiba, Tok
 def cmodel(c):
     m = c['modelName']; cur = '【Curated' in m
     m = re.sub(r'\s*【.*?】', '', m).strip(); m = re.sub(r'^Ferrari ', '', m); m = m.replace('（V8）', ' V8').replace('New ', '')
-    m = re.sub(r'\bSeries2\b', 'Series II', m, flags=re.I); m = re.sub(r' 2025$', '', m)
-    if (m.isupper() and not re.search(r'\d', m)) or m in ('PUROSANGUE',): m = m.title().replace('Ii', 'II').replace('Gtc', 'GTC').replace('Gt ', 'GT ')
+    m = re.sub(r'\bSeries2\b|\bS2$', 'Series II', m, flags=re.I); m = re.sub(r' 2025$', '', m)
+    if (re.sub(r'Series II$', '', m).isupper() and not re.search(r'\d', m)) or m in ('PUROSANGUE',): m = m.title().replace('Ii', 'II').replace('Gtc', 'GTC').replace('Gt ', 'GT ')
     m = m.replace('Huracan', 'Huracán').replace(' A V8', ' Azure V8').replace('GTC SPEED', 'GTC Speed').replace('GT SPEED', 'GT Speed')
     return m, cur
 
