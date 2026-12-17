@@ -5,7 +5,7 @@
 - 线上地址：https://doogod.github.io/warmglowvehicle/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
-- 最近一次数据更新：2026-12-16
+- 最近一次数据更新：2026-12-17
 
 ---
 
@@ -139,3 +139,4 @@ tools/
 | 2026-12-15 | 每日增量更新（第三次）：717 台（新增 2、售出 7、调价 5）；Cornes Ferrari 页下架 812 GTS（名古屋，2023），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 911 Carrera T（G SQUARE 大阪，2024，7MT）、911 Carrera GTS（TAX 南堺，2025）；售出 Roma、Flying Spur Mulliner、McLaren Artura 及 3 台 911（GT3 Touring / Dakar / Carrera T）；调价 5 台（Urus Performante −200 万、911 Carrera GTS −100 万 / −60 万、Carrera 4 GTS −40 万；横滨青叶 911 Carrera GTS 上次 −80 万后又调回原价 +80 万）；`shops.py` 新增店名「ＴＡＸ南堺店」→ TAX Minami-Sakai；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-16 | 每日增量更新：714 台（新增 2、售出 5、调价 0）；Cornes Ferrari 页下架 Roma Spider（芝，2025），/usedcar 页无变化（未写 cornes_page，状态手工同步）；Carsensor 新增 Grecale GT（Yanase 横浜，2025）、Levante Modena（Maserati 目黒，2024，12-15 下架后同编号重新上架）；售出 Roma Spider（Auto Cavallino 兵库）及 3 台 911（Carrera T / GT3 / Carrera）；无调价；50 台与 Cornes 同价的 Cornes 店车未抓详情 |
 | 2026-12-16 | 每日增量更新（第二次）+ **新增来源 Goo-net**：758 台（新增 48、售出 4、调价 2）；Goo-net 列表 471 台（7 个品牌约 14 页），其中 395 台与 Cornes/Carsensor 同车（同品牌同年份、里程接近、价格相同）直接跳过，其余 76 台抓详情后再按车架号末三位比对：30 台重复（记入 `data/goo_dups.json`）、1 台标题注明左舵排除，新增 45 台 Goo-net 独有车源（Ferrari 9、Lamborghini 3、Rolls-Royce 2、Bentley 2、Maserati 9、McLaren 5、911 15），首次收录的这 45 台按用户要求不标 NEW（之后新上架的 Goo-net 车照常标 NEW）；Cornes Ferrari 页下架 Portofino M（芝，2023）、Purosangue（芝，2024），/usedcar 页无变化（状态手工同步）；Carsensor 新增 Grecale GT（G Class 横浜，2023）、Ghibli Modena（81GALLERY 堺，2022）、911 Carrera GTS（Porsche Centre 中大阪，2025）；售出 Grecale GT（札幌）、911 Carrera（横浜青叶）；调价 2 台（911 Carrera −9 万、Grecale GT −10 万），另 3 台改为价格面议（保留原价）；`maps.py` / `shops.py` 补充 Goo-net 颜色与店名翻译 |
+| 2026-12-17 | 每日增量更新（12:00 定时任务触发时未连上浏览器，用户上线后补跑）：757 台（新增 6、售出 7、调价 1）；Cornes /usedcar 页下架 Continental GTC Speed（东京，2025），Ferrari 页无变化（状态手工同步）；Carsensor 新增 Urus SE（兰博基尼神户，2025，Verde Selvans）、911 Turbo（Porsche Centre 中大阪，2024）、911 Targa 4 GTS（Lotus 福冈，2023），以及 Cornes 芝的 Portofino M（2023）和 Purosangue（2024）：这两台昨天已从 Cornes 官网下架，但 Carsensor 仍在刊登，所以按 Carsensor 车源收录；售出 296 GTS（爱知）、Urus SE（大阪）、Grecale GT（埼玉）及 3 台 911（Turbo S / Carrera GTS ×2）；调价 1 台（横浜青叶 911 Carrera GTS −80 万）；Goo-net 470 台，候选 3 台：新增 911 Carrera（Porsche Centre 横浜青叶，2023，Carsensor 上已下架但 Goo-net 仍刊登），1 台与 Carsensor 调价后的同车重复，1 台左舵排除；`shops.py` 新增店名「ポルシェセンター横浜青葉 インプロブ株式会社」 |
