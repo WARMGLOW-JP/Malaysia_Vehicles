@@ -50,7 +50,7 @@ COL = {
 "セラミックグレー":"Ceramic Grey","パパイヤスパーク":"Papaya Spark","ドラゴンレッド":"Dragon Red","ポルトフィーノ":"Portofino",
 "グリジオシルバースト-ン":"Grigio Silverstone","マットシルバー":"Matte Silver","NeroDaytona":"Nero Daytona",
 "ブラックII":"Black II","グリージョ・インコグニト":"Grigio Incognito","ビアンコアルピ":"Bianco Alpi","ブラックM":"Black Metallic","アイスグレーM":"Ice Grey Metallic",
-"GTシルバー":"GT Silver","トルマリングリーン":"Tourmaline Green","ピュアホワイト":"Pure White","アイスホワイト":"Ice White","ブルーノビレ":"Blu Nobile","NeroRibelle":"Nero Ribelle","オリーブグリーンメタリック":"Olive Green Metallic","ホワイトII":"White II",
+"GTシルバー":"GT Silver","トルマリングリーン":"Tourmaline Green","ピュアホワイト":"Pure White","アイスホワイト":"Ice White","ブルーノビレ":"Blu Nobile","NeroRibelle":"Nero Ribelle","オリーブグリーンメタリック":"Olive Green Metallic","ホワイトII":"White II","ブルースコツィア":"Blu Scozia",
 }
 def col(s):
     s=(s or '').strip()
