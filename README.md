@@ -60,7 +60,14 @@
 - Cornes 两个页面的右舵车（`sfid` + 价格）与 `data/cars.json` 完全一致时，可以不写 `cornes_page_*.json`，`build.py` 会沿用上一版 Cornes 数据
 - Carsensor 列表中不在 `cars.json` 里的车，很多是 Cornes 自家车（本体价、总额与某台 Cornes 车完全相同）或左舵车，它们最终会被去重/过滤；价格与 Cornes 车完全一致的可以从 `cs_list.json` 中剔除，不必抓详情页
 
-### 5.3 全量刷新（仅在用户要求时）
+### 5.3 历史数据（车型与价格）
+每天提交的 `data/cars.json` 都完整保留在 git 历史中（从 2026-11-21 起，不会过期，git 压缩后每天只增加几十 KB），所以不需要额外存储。需要查历史时运行：
+
+`python3 tools/history.py [--csv] [--since YYYY-MM-DD]`
+
+生成 `data/history.json`（每台出现过的车一条：车型、登记、里程、店铺、首次/最后出现日期、是否已售、价格变动记录 `prices`）；加 `--csv` 另出 `data/history.csv`（每台车每个快照一行）。这两个文件是派生结果，不提交。
+
+### 5.4 全量刷新（仅在用户要求时）
 同上，但第 4 步对**所有**车执行：Carsensor `WG.csDetails(WG.list.map(x => x.id))`，分批用 `WG.dumpCompact(ids)` 导出（只含照片、车架号、方向盘、价格）；Cornes `WG.cornesGallery()`（不带参数 = 本页全部右舵车）。
 
 ## 6. 文件结构
@@ -88,6 +95,7 @@ tools/
   picks.py             精选计算
   emit.py              写入 index.html 并更新日期
   common.py            路径与读写工具
+  history.py           从 git 历史还原每台车的车型与价格变动 → data/history.json / .csv
   bootstrap.py         一次性：从 index.html 还原 data/cars.json
 ```
 
