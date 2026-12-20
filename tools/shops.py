@@ -1,4 +1,5 @@
 SHOP_EN = {
+"ヤナセ ブランドスクエア福岡":"Yanase Brand Square Fukuoka",
 "Mr.Lion(ミスターライオン) 岐南店 株式会社ミスターライオンギフ":"Mr.Lion Ginan","亜細亜自動車株式会社":"Asia Jidosha","ウイルプラスアインス(株) ポルシェセンター仙台":"Porsche Centre Sendai","Mr.Lion(ミスターライオン) 大垣店 株式会社YAMAI":"Mr.Lion Ogaki",
 "(有)オフィスアズ":"Office Az","(株)cantera AVIX IMPORT 東大阪店":"cantera AVIX Import Higashi-Osaka","(株)ジョブカーズ インポート店":"Job Cars Import","(株)ベルモンドホールディングス":"Belmond Holdings",
 "(株)ロッソオートスポーツ":"Rosso Auto Sport","(株)奥村モータース スズキアリーナ湖南":"Okumura Motors Konan","(株)札幌ワシダ":"Sapporo Washida","81GALLERY 南堺店":"81 Gallery Minami-Sakai",
