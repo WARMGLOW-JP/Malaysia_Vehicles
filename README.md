@@ -5,7 +5,7 @@
 - 线上地址：https://doogod.github.io/warmglowvehicle/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
-- 最近一次数据更新：2026-12-20
+- 最近一次数据更新：2026-12-21
 
 ---
 
@@ -146,3 +146,4 @@ tools/
 | 2026-12-19 | 每日增量更新（第二次）：771 台（新增 15、售出 6、调价 5）；Cornes Ferrari 页新增 Roma Spider（Cornes 芝，2025，Nero Daytona）和 Purosangue（Cornes 芝，2024，Rosso F1-75 Opaco），/usedcar 页下架 Spectre（RR 大阪）；Carsensor 上同一台 Cornes Purosangue（降价至 6,180 万）按 Cornes 优先去重；Carsensor 新增 Roma（亚细亚自动车 福冈，2023）、Grecale Trofeo ×2（Maserati 神户 / 仙台）、Grecale GT（GOOD UP 旭川）、Targa 4 GTS / Carrera T（Porsche Centre 仙台）、Targa 4（Mr.Lion 大垣）、Carrera GTS ×2（Lopelaio 练马 / Porsche Centre 山口），另有 81 Gallery 的 MC20 和 Grecale GT 换店重新上架，以及 Mr.Lion 岐南 Portofino M、目黑六本木 911 Carrera 由 Goo-net 改为 Carsensor 车源；售出 Levante Modena（81 Gallery 福冈）、911 Targa 4 GTS（筑波）、911 Carrera T（Light Timer）、911 Turbo（中大阪）、Spectre 及 Goo-net 的 Roma Spider（Gran Testa 金泽）；调价 5 台（911 Carrera ×3 −1 万～−30 万、911 GT3 Touring −30 万、Continental GT Azure −12 万）；Goo-net 候选 9 台全部与 Cornes/Carsensor 重复或为左舵；`shops.py` / `maps.py` 补充 4 个店名和颜色「グリージョ ラバ メタリック」 |
 | 2026-12-20 | 每日增量更新：775 台（新增 5、售出 1、调价 0）；Cornes 两个页面无变化；Carsensor 新增 Grecale Trofeo（Yanase Brand Square 福冈，2023）、911 Carrera S ×2（Dutton One 横浜港北，2024 / Porsche Centre 京都，2025）；Goo-net 新增 911 Turbo（Porsche Centre 中大阪，2024）和 911 Targa 4 GTS（Porsche Centre 筑波，2023），这两台上次已从 Carsensor 下架，但仍在 Goo-net 刊登；Goo-net 的 Yanase 福冈 Grecale Trofeo 与 Carsensor 同车（车架号末三位 437），不加入；售出 911 Carrera GTS（Porsche Centre 滨田山）；`shops.py` 新增店名「ヤナセ ブランドスクエア福岡」 |
 | 2026-12-20 | 每日增量更新（第二次）：770 台（新增 5、售出 10、调价 12）；Cornes 两个页面无变化；Carsensor 新增 Spectre（クルマ買取 LABO 奈良，2024，English White）、Levante Modena S（The Conquest Car Gallery 广岛，2023）、911 Carrera（BANDE 目黑，2025），McLaren 麻布的 Artura 换编号重新上架（2,480 万 → 2,250 万）；Goo-net 新增 911 Carrera GTS（Porsche Centre 高轮，2024，Crayon），其余 8 台候选与 Carsensor 调价后的同车重复，1 台左舵排除；售出 Maserati 目黑 4 台（GranTurismo Trofeo、Grecale Modena、Grecale GT ×2）、Levante GT Hybrid（Mitsuoka 爱知）、Grecale Modena（滨松）、911 GT3（MACARS）、911 Carrera Cabriolet（Auto Gallery 大阪）及 Goo-net 的 911 Turbo（中大阪）；调价 12 台（Artura Spider −100 万、广岛 / 札幌 Maserati 5 台 −8 万～−23 万，横浜青叶 / 港未来 5 台 911 GTS 上调 +40 万～+100 万，堺西大阪 911 Carrera GTS −4 万）；`shops.py` / `maps.py` 补充 3 个店名和颜色「イングリッシュホワイト」 |
+| 2026-12-21 | 每日增量更新：767 台（新增 3、售出 5、调价 4）；Cornes Ferrari 页下架 Portofino M（Verde British Racing，3,150 万），新上 Portofino M（Cornes 芝，2023，Rosso Fiorano，2,880 万），这台此前以 Carsensor 车源收录，现按 Cornes 优先改为 Cornes 车源；/usedcar 页无变化；Carsensor 新增 911 Carrera 4 GTS（Lopelaio 练马，2024，Crayon）、911 Carrera S Cabriolet（Porsche Centre 川越，2025）；售出 World Star 静冈 4 台（Roma Spider、McLaren GT、911 Carrera GTS、911 Carrera 4 GTS）；调价 4 台（Bentley 札幌 3 台 −50 万～−108 万，Spectre（奈良）+330 万）；Goo-net 候选 1 台（横浜青叶 911 Carrera GTS）与 Carsensor 同车，不加入 |
