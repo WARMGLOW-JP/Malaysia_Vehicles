@@ -39,7 +39,7 @@ COL = {
 "グリジオ・マラテア":"Grigio Maratea","ネロ・リベッレ":"Nero Ribelle","ダークブルーブルー":"Dark Blue","グリジオ":"Grigio","モデナブルー":"Blu Modena",
 "グリージョ・マラテア・マット":"Grigio Maratea Matt","グリージョ・ルミエラ・マット":"Grigio Lumiera Matt","オペラビアンカ":"Opera Bianca","ペルシャ・ブルー":"Blu Persia",
 "ビアンコホワイト":"Bianco","ペルシャ・ブルー・シェード":"Blu Persia","ブルー ノビレ":"Blu Nobile","ネロエッセンツァ":"Nero Essenza","ブルー インテンソ":"Blu Intenso",
-"ブルー・ノービレ":"Blu Nobile","グリジオ マラテア":"Grigio Maratea","グリジオ ラヴァ オパコ":"Grigio Lava Opaco","ネロテンペスタ":"Nero Tempesta","イングリッシュホワイト":"English White","グリージョ ラバ メタリック":"Grigio Lava Metallic","ネロ テンペスタ":"Nero Tempesta",
+"ブルー・ノービレ":"Blu Nobile","グリジオ マラテア":"Grigio Maratea","グリジオ ラヴァ オパコ":"Grigio Lava Opaco","ネロテンペスタ":"Nero Tempesta","パープル":"Purple","モロッカンブルーメタリック":"Moroccan Blue Metallic","イングリッシュホワイト":"English White","グリージョ ラバ メタリック":"Grigio Lava Metallic","ネロ テンペスタ":"Nero Tempesta",
 "ブラウン":"Brown","ロッソヴィンセント":"Rosso Vincente","ブルーエモツィオーネ":"Blu Emozione","ブルー モデナ":"Blu Modena","ビアンコ パステッロ":"Bianco Pastello",
 "ジアッロジェニオ":"Giallo Genio","イエロー":"Yellow","ホワイトパール":"White Pearl","ヴェルデロイヤル":"Verde Royale","ブルー・モデナ":"Blu Modena","ブルーモデナ":"Blu Modena",
 "ホワイトシルバー":"White Silver","グリージョラヴァ":"Grigio Lava","エンバーオレンジ":"Ember Orange","ＭＳＯビスポークブラック":"MSO Bespoke Black","ビリディアン":"Viridian",
