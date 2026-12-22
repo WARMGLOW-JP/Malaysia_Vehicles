@@ -1,4 +1,5 @@
 SHOP_EN = {
+"bond cars KATSUSHIKA":"bond cars Katsushika",
 "EDGE 株式会社EDGE Group":"EDGE","AUTO DEALER TOKYO オートディーラー東京 ~輸入車専門店~":"Auto Dealer Tokyo",
 "earthgallery":"Earth Gallery","株式会社ロイス":"Royce","ポルシェセンター調布":"Porsche Centre Chofu",
 "ポルシェセンター高輪":"Porsche Centre Takanawa",
