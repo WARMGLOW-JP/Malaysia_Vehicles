@@ -2,7 +2,7 @@
 
 面向马来西亚客户（主要在 iPad 上演示）的静态车辆展示网站。汇总 Cornes Motors 与 Carsensor 上的右舵高端车源，提供筛选、精选推荐与车辆详情。
 
-- 线上地址：https://doogod.github.io/warmglowvehicle/
+- 线上地址：https://warmglow-jp.github.io/Malaysia_Vehicles/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
 - 最近一次数据更新：2026-12-22
@@ -52,9 +52,9 @@
 6. `python3 build.py && python3 picks.py && python3 emit.py YYYY-MM-DD`（马来西亚当天日期）
    - `build.py`：合并、翻译、去重（Goo-net 候选车再按车架号末三位与 Cornes/Carsensor 比对，重复的记入 `data/goo_dups.json`，不显示）、记录首次出现日期 `first` 并标记 NEW（近 2 天）、删除已售、重算 911 车型分组 → `data/cars.json`、`data/data.json`；日期默认取马来西亚时间，可用环境变量 `WG_DATE=YYYY-MM-DD` 指定
    - `picks.py`：计算精选和推荐排序分数 → `data/picks.json`、`data/rec.json`
-   - `emit.py`：写入 `index.html` 的 `PICKS` / `DATA` 两行，并更新页脚和本文件的「最近更新」日期
+   - `emit.py`：写入 `index.html` 的 `PICKS` / `DATA` 两行，并更新页脚和本文件的「最近更新」日期；再调用 `share.py` 重建每台车的分享页 `c/<id>.html`（新车新增、已售删除）。Cornes 预览图需要 Pillow（`pip install pillow`），缺少时改用原图地址，不影响发布
    - 检查：总数比上次减少超过 15%，或输出 `WARNING`（缺详情），说明抓取不完整，不要推送
-7. 在第 7 节追加一行更新记录，提交并推送到 `main`（`data/scrape/` 不提交），GitHub Pages 约 1–2 分钟后生效
+7. 在第 7 节追加一行更新记录，提交（**包括 `c/` 目录的新增和删除**，用 `git add -A`）并推送到 `main`（`data/scrape/` 不提交），GitHub Pages 约 1–2 分钟后生效
 
 省流技巧：
 - Cornes 两个页面的右舵车（`sfid` + 价格）与 `data/cars.json` 完全一致时，可以不写 `cornes_page_*.json`，`build.py` 会沿用上一版 Cornes 数据
@@ -69,6 +69,8 @@
 index.html             网页（含样式、脚本、数据）
 brand/WARMGLOW-Logo.zip  品牌素材包（SVG、PNG、图标和预览）
 apple-touch-icon.png   iPad「添加到主屏幕」图标
+c/                     每台车的分享页（emit.py 自动生成，勿手改）；c/img/ 为 Cornes 车的预览小图
+404.html               已售车辆的旧分享链接自动转到首页
 .nojekyll              GitHub Pages 直接发布静态文件
 README.md              本文件（概览、操作步骤、每日更新记录）
 docs/                  需求文档（需求说明、精选与排序方法、运维要求、需求变更记录）
@@ -87,6 +89,7 @@ tools/
   shops.py             经销商名称英文对照
   picks.py             精选计算
   emit.py              写入 index.html 并更新日期
+  share.py             生成分享页 c/<id>.html（链接预览的首图和车名）
   common.py            路径与读写工具
   bootstrap.py         一次性：从 index.html 还原 data/cars.json
 ```
