@@ -5,7 +5,7 @@
 - 线上地址：https://warmglow-jp.github.io/Malaysia_Vehicles/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
-- 最近一次数据更新：2026-12-22
+- 最近一次数据更新：2026-12-23
 
 ---
 
@@ -153,3 +153,4 @@ tools/
 | 2026-12-21 | 每日增量更新（第二次）：764 台（新增 12、售出 13、调价 10）；Cornes Ferrari 页新增 Roma Spider（Cornes 芝，2025，Bianco Avus），这台此前以 Carsensor 车源收录，现按 Cornes 优先改为 Cornes 车源；/usedcar 页下架 Black Badge Cullinan（RR 东京）；Carsensor 新增 296 GTS（Moderno Collezione 爱知，2025）、Urus（TAX 南堺，2022，Purple）、Levante GT Hybrid ×2（Maserati 目黑 / 江东）、911 Turbo S（Royce 千叶）、911 Carrera 4 GTS Cabriolet（Porsche Centre 调布），earthgallery 的 911 Targa 4 GTS 由 Goo-net 改为 Carsensor 车源；Goo-net 新增 Portofino M（Cornes 芝，Verde British Racing，Cornes 官网昨天已下架但 Goo-net 仍刊登）、Continental GT Azure（EDGE 茨木）、Flying Spur（Bentley 札幌，Carsensor 今天已下架）、911 Carrera（Auto Dealer Tokyo，2026），其余 8 台候选重复或左舵；售出 Black Badge Cullinan、Carsensor 8 台（Flying Spur Mulliner 札幌、Ghibli GT Hybrid / Grecale Trofeo（Maserati 神户）、911 ×5）及 Goo-net 4 台（Urus SE ×2 Lamborghini 麻布、911 GT3 LEAP DESIGN、Grecale PANTAS!）；调价 10 台（911 Targa 4 GTS URBAN GARAGE −100 万、MC20 Cielo −70 万、Bentley 札幌 2 台回调 +50 / +90 万等）；`shops.py` / `maps.py` 补充 5 个店名和 2 个颜色 |
 | 2026-12-22 | 每日增量更新：764 台（新增 5、售出 4、调价 3）；Cornes 两个页面无变化；Carsensor 新增 Black Badge Cullinan（RR 东京，2023，English White：昨天已从 Cornes 官网下架，但 Carsensor 仍在刊登，所以按 Carsensor 车源收录）、Bentayga S（Bentley 东京，2023）、Grecale GT 和 Ghibli Modena（Maserati 名古屋 Inter），Auto Dealer Tokyo 的 911 Carrera 由 Goo-net 改为 Carsensor 车源；售出 Grecale Trofeo（Maserati 江东）、Grecale（Maserati 仙台）、Artura Spider（Sanko Airport）、911 Carrera GTS（Porsche Centre 新潟）；调价 3 台（Grecale GT 江东 −45 万、Ghibli Modena 仙台 −40 万、Urus SE 松山 −50 万）；Goo-net 候选 3 台均与 Carsensor 重复 |
 | 2026-12-22 | 每日增量更新（第二次）：763 台（新增 4、售出 4、调价 2）；Cornes Ferrari 页无变化，/usedcar 页下架 Continental GT Speed（Bentley 东京，2022）；Carsensor 新增 Continental GT Speed（bond cars 葛饰，2025）、911 Carrera（ACL 津，2025），Porsche Centre 港未来的 911 Carrera GTS（Lugano Blue）转到 Porsche Centre 湘南重新上架；Goo-net 新增 Urus S（Azzurre Motoring Exotics 爱知，2024，Bianco Monocerus），另 2 台候选与 Carsensor 重复、1 台左舵排除；售出 Artura（McLaren 广岛）、911 GT3 Touring 和 911 Carrera S Cabriolet（Porsche Centre 港未来）；调价 2 台（Purosangue SKY 麻布 −150 万，Goo-net 911 Carrera T（OK 自动车）由价格面议改为 1,795 万）；`shops.py` 新增店名「bond cars KATSUSHIKA」 |
+| 2026-12-23 | 每日增量更新：764 台（新增 4、售出 3、调价 1）；Cornes 两个页面无变化；Carsensor 新增 Grecale Modena（Gullwing 今治，2023）及 Porsche Centre 横浜青叶 3 台（911 GT3 Touring 2026 / Targa 4S 2024 / Turbo S 2024），Porsche Centre 高轮的 911 Carrera GTS 由 Goo-net 改为 Carsensor 车源；售出 911 Carrera（Porsche Centre 札幌）、911 Carrera T（中大阪）、911 Carrera（港未来）；调价 1 台（Goo-net 911 Carrera Cabriolet Liberala 千叶 +6.2 万），另 Maserati 认定车约 40 台仅总价微调（−0.4 万左右）；Goo-net 无新候选；`shops.py` 新增店名「ガルウィング」 |
