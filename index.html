@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* An open car shows its share address (c/<id>.html), so pin relative links to this page. */
+const HOME=location.href.split("#")[0]; document.head.appendChild(Object.assign(document.createElement("base"),{href:HOME}));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -458,6 +460,7 @@ function renderGrid(keep){
 
 /* Detail */
 let cur=null, idx=0;
+const TITLE=document.title;
 function openDetail(id,i){
   cur=CARS.find(c=>c.id===id); if(!cur) return; idx=i||0;
   const c=cur;
@@ -493,7 +496,9 @@ function openDetail(id,i){
   $("#dcount").textContent=p>=0?`${p+1} / ${l.length}`:"";
   show(idx);
   $("#detail").classList.add("open"); document.body.style.overflow="hidden";
-  if(location.hash!=="#"+id) history.replaceState(null,"","#"+id);
+  document.title=(c.brand==="PORSCHE"?"Porsche":BRANDS[c.brand])+" "+c.model;
+  // Address bar = the car's share page (tools/share.py), so a copied or shared link previews its photo and name
+  try{ history.replaceState(null,"",new URL("c/"+id+".html",HOME)); }catch(e){ history.replaceState(null,"",HOME+"#"+id); }
 }
 function show(k,dir){
   if(!cur||!cur.imgs.length) return;
@@ -550,7 +555,7 @@ function Carousel(box,track,onTap){
   const api={ render(){ finish(); move(0,0); pos(); fill(); }, go(d){ glide(d); }, jump(){ finish(); track.classList.remove("fade"); void track.offsetWidth; track.classList.add("fade"); } };
   pos(); return api;
 }
-function closeDetail(){ lbClose(); $("#detail").classList.remove("open"); document.body.style.overflow=""; history.replaceState(null,"",location.pathname+location.search); }
+function closeDetail(){ lbClose(); $("#detail").classList.remove("open"); document.body.style.overflow=""; document.title=TITLE; history.replaceState(null,"",HOME); }
 $("#prev").onclick=()=>step(-1); $("#next").onclick=()=>step(1);
 const lbOpen=()=>{ $("#lb").classList.add("open"); }, lbClose=()=>$("#lb").classList.remove("open");
 const CAR_STAGE=Carousel($(".stage"),$("#dtrack"),el=>{ if(el.tagName==="IMG") lbOpen(); });

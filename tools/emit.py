@@ -1,7 +1,8 @@
 """Write data/data.json + data/picks.json into index.html (PICKS / DATA lines) and set the
-"last updated" date in the footer and README. Usage: python3 emit.py [YYYY-MM-DD]"""
+"last updated" date in the footer and README, then rebuild the share pages (share.py). Usage: python3 emit.py [YYYY-MM-DD]"""
 import json, re, os, sys, datetime
 from common import *
+import share
 
 d = load(os.path.join(DATA, 'data.json')); picks = load(os.path.join(DATA, 'picks.json')); rec = load(os.path.join(DATA, 'rec.json'), {})
 day = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else datetime.date.today()
@@ -34,3 +35,4 @@ readme = os.path.join(ROOT, 'README.md')
 t = open(readme, encoding='utf-8').read()
 open(readme, 'w', encoding='utf-8').write(re.sub(r'最近一次数据更新：\d{4}-\d{2}-\d{2}', f'最近一次数据更新：{day.isoformat()}', t))
 print('index.html updated:', len(rows), 'cars,', len(picks), 'picks,', round(len(html) / 1024), 'KB, date', day)
+share.build(d)
