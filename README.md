@@ -5,7 +5,7 @@
 - 线上地址：https://warmglow-jp.github.io/Malaysia_Vehicles/
 - 托管：GitHub Pages（`main` 分支，根目录 `/`）
 - 网页为单文件：`index.html`（数据内嵌，图片直接引用来源网站的原图地址）
-- 最近一次数据更新：2026-12-23
+- 最近一次数据更新：2026-12-24
 
 ---
 
@@ -154,3 +154,4 @@ tools/
 | 2026-12-22 | 每日增量更新：764 台（新增 5、售出 4、调价 3）；Cornes 两个页面无变化；Carsensor 新增 Black Badge Cullinan（RR 东京，2023，English White：昨天已从 Cornes 官网下架，但 Carsensor 仍在刊登，所以按 Carsensor 车源收录）、Bentayga S（Bentley 东京，2023）、Grecale GT 和 Ghibli Modena（Maserati 名古屋 Inter），Auto Dealer Tokyo 的 911 Carrera 由 Goo-net 改为 Carsensor 车源；售出 Grecale Trofeo（Maserati 江东）、Grecale（Maserati 仙台）、Artura Spider（Sanko Airport）、911 Carrera GTS（Porsche Centre 新潟）；调价 3 台（Grecale GT 江东 −45 万、Ghibli Modena 仙台 −40 万、Urus SE 松山 −50 万）；Goo-net 候选 3 台均与 Carsensor 重复 |
 | 2026-12-22 | 每日增量更新（第二次）：763 台（新增 4、售出 4、调价 2）；Cornes Ferrari 页无变化，/usedcar 页下架 Continental GT Speed（Bentley 东京，2022）；Carsensor 新增 Continental GT Speed（bond cars 葛饰，2025）、911 Carrera（ACL 津，2025），Porsche Centre 港未来的 911 Carrera GTS（Lugano Blue）转到 Porsche Centre 湘南重新上架；Goo-net 新增 Urus S（Azzurre Motoring Exotics 爱知，2024，Bianco Monocerus），另 2 台候选与 Carsensor 重复、1 台左舵排除；售出 Artura（McLaren 广岛）、911 GT3 Touring 和 911 Carrera S Cabriolet（Porsche Centre 港未来）；调价 2 台（Purosangue SKY 麻布 −150 万，Goo-net 911 Carrera T（OK 自动车）由价格面议改为 1,795 万）；`shops.py` 新增店名「bond cars KATSUSHIKA」 |
 | 2026-12-23 | 每日增量更新：764 台（新增 4、售出 3、调价 1）；Cornes 两个页面无变化；Carsensor 新增 Grecale Modena（Gullwing 今治，2023）及 Porsche Centre 横浜青叶 3 台（911 GT3 Touring 2026 / Targa 4S 2024 / Turbo S 2024），Porsche Centre 高轮的 911 Carrera GTS 由 Goo-net 改为 Carsensor 车源；售出 911 Carrera（Porsche Centre 札幌）、911 Carrera T（中大阪）、911 Carrera（港未来）；调价 1 台（Goo-net 911 Carrera Cabriolet Liberala 千叶 +6.2 万），另 Maserati 认定车约 40 台仅总价微调（−0.4 万左右）；Goo-net 无新候选；`shops.py` 新增店名「ガルウィング」 |
+| 2026-12-24 | 每日增量更新：765 台（新增 9、售出 8、调价 16）；12-24 0 点定时任务启动时未连上浏览器，跳过一次，本次为当天首次更新；Cornes /usedcar 页新增 Cullinan Series II（RR 大阪，2025，Emperador Truffle，6,450 万），Ferrari 页无变化；Carsensor 新增 Roma（SKY TIMELESS 福冈，2024）及 911 ×6（Targa 4 GTS 柏之叶、Carrera S 滨田山 / 神户、Carrera T 6MT Top Rank 西宫、Turbo MID G735、Carrera Cabriolet 鹿儿岛）；Lopelaio 练马的 911 Carrera GTS 标题写明左舵，不收录；Goo-net 新增 Bentayga Azure（Scuderia Hakata 福冈，2025），其余 7 台候选与 Carsensor 重复、1 台左舵；售出 Phantom（RR 福冈）、Grecale GT（Yanase 横浜）、Grecale Modena（MID 北见）、Ghibli GT Hybrid（Maserati 目黑）、911 Carrera S（Lopelaio 埼玉）、911 Targa 4（滨田山）、911 GT3 Touring（横浜青叶）及 Goo-net 的 Flying Spur（Bentley 札幌）；调价 16 台（Maserati 认定车 13 台 −5 万～−89 万为主，Portofino M TAX 泉北 −58 万）；`shops.py` 补充 3 个店名；分享页 `c/` 随之新增 9 个、删除 8 个 |

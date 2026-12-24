@@ -1,4 +1,6 @@
 SHOP_EN = {
+"スクーデリア博多株式会社":"Scuderia Hakata",
+"SKY TIMELESS Fukuoka":"SKY TIMELESS Fukuoka","MID.α GROUP G735Gallery/株式会社MIDネットワーク":"MID G735 Gallery",
 "ガルウィング":"Gullwing",
 "bond cars KATSUSHIKA":"bond cars Katsushika",
 "EDGE 株式会社EDGE Group":"EDGE","AUTO DEALER TOKYO オートディーラー東京 ~輸入車専門店~":"Auto Dealer Tokyo",
