@@ -1,4 +1,6 @@
 SHOP_EN = {
+"株式会社東京自動車BIG":"Tokyo Jidosha BIG","ヤナセ ブランドスクエア横浜 ヤナセブランドスクエア(株)":"Yanase Brand Square Yokohama",
+"SKiD LOW PERFORMANCE/(株)エムワード":"SKiD LOW Performance",
 "スクーデリア博多株式会社":"Scuderia Hakata",
 "SKY TIMELESS Fukuoka":"SKY TIMELESS Fukuoka","MID.α GROUP G735Gallery/株式会社MIDネットワーク":"MID G735 Gallery",
 "ガルウィング":"Gullwing",
