@@ -1,4 +1,5 @@
 SHOP_EN = {
+"(株)ワールドスターエンタープライズ 静岡ショールーム":"World Star Enterprise Shizuoka",
 "株式会社東京自動車BIG":"Tokyo Jidosha BIG","ヤナセ ブランドスクエア横浜 ヤナセブランドスクエア(株)":"Yanase Brand Square Yokohama",
 "SKiD LOW PERFORMANCE/(株)エムワード":"SKiD LOW Performance",
 "スクーデリア博多株式会社":"Scuderia Hakata",

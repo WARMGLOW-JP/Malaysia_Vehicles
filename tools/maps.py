@@ -39,7 +39,7 @@ COL = {
 "グリジオ・マラテア":"Grigio Maratea","ネロ・リベッレ":"Nero Ribelle","ダークブルーブルー":"Dark Blue","グリジオ":"Grigio","モデナブルー":"Blu Modena",
 "グリージョ・マラテア・マット":"Grigio Maratea Matt","グリージョ・ルミエラ・マット":"Grigio Lumiera Matt","オペラビアンカ":"Opera Bianca","ペルシャ・ブルー":"Blu Persia",
 "ビアンコホワイト":"Bianco","ペルシャ・ブルー・シェード":"Blu Persia","ブルー ノビレ":"Blu Nobile","ネロエッセンツァ":"Nero Essenza","ブルー インテンソ":"Blu Intenso",
-"ブルー・ノービレ":"Blu Nobile","グリジオ マラテア":"Grigio Maratea","グリジオ ラヴァ オパコ":"Grigio Lava Opaco","ネロテンペスタ":"Nero Tempesta","シャルトリューズ":"Chartreuse","パープル":"Purple","モロッカンブルーメタリック":"Moroccan Blue Metallic","イングリッシュホワイト":"English White","グリージョ ラバ メタリック":"Grigio Lava Metallic","ネロ テンペスタ":"Nero Tempesta",
+"ブルー・ノービレ":"Blu Nobile","グリジオ マラテア":"Grigio Maratea","グリジオ ラヴァ オパコ":"Grigio Lava Opaco","ネロテンペスタ":"Nero Tempesta","アークティカ":"Arctica","シャルトリューズ":"Chartreuse","パープル":"Purple","モロッカンブルーメタリック":"Moroccan Blue Metallic","イングリッシュホワイト":"English White","グリージョ ラバ メタリック":"Grigio Lava Metallic","ネロ テンペスタ":"Nero Tempesta",
 "ブラウン":"Brown","ロッソヴィンセント":"Rosso Vincente","ブルーエモツィオーネ":"Blu Emozione","ブルー モデナ":"Blu Modena","ビアンコ パステッロ":"Bianco Pastello",
 "ジアッロジェニオ":"Giallo Genio","イエロー":"Yellow","ホワイトパール":"White Pearl","ヴェルデロイヤル":"Verde Royale","ブルー・モデナ":"Blu Modena","ブルーモデナ":"Blu Modena",
 "ホワイトシルバー":"White Silver","グリージョラヴァ":"Grigio Lava","エンバーオレンジ":"Ember Orange","ＭＳＯビスポークブラック":"MSO Bespoke Black","ビリディアン":"Viridian",
@@ -146,7 +146,7 @@ def model_be(m,h):
     base={'ベンテイガ':'Bentayga','フライングスパー':'Flying Spur','コンチネンタルGT':'Continental GT','コンチネンタルGTコンバーチブル':'Continental GTC'}.get(m,m)
     hh=h[:45]
     ewb=bool(re.search(r'エクステンデッド|EWB',hh))
-    v=pick(hh,[(r'スピード|Speed','Speed'),(r'マリナー|Mulliner','Mulliner'),(r'ハイブリッド\s*アズール','Hybrid Azure'),(r'ハイブリッド\s*S','Hybrid S'),(r'ハイブリッド','Hybrid'),(r'アズール|Azur','Azure'),(r'V8\s*S|V8S','V8 S'),(r'\bS\b 4WD','S'),(r'W12|6\.0','W12'),(r'V8','V8')])
+    v=pick(hh,[(r'スピード|Speed','Speed'),(r'マリナー(?!オプション)|Mulliner','Mulliner'),(r'ハイブリッド\s*アズール','Hybrid Azure'),(r'ハイブリッド\s*S','Hybrid S'),(r'ハイブリッド','Hybrid'),(r'アズール|Azur','Azure'),(r'V8\s*S|V8S','V8 S'),(r'\bS\b 4WD','S'),(r'W12|6\.0','W12'),(r'V8','V8')])
     name=base+(' EWB' if ewb else '')+(' '+v if v else '')
     return name, base
 def model_ml(m,h):
